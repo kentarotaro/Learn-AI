@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-21T12:25:29.661Z",
-  "lastActiveModule": "phases/07-transformers-deep-dive/06-bert-masked-language-modeling",
-  "lastRoute": "/curriculum/phases/07-transformers-deep-dive/06-bert-masked-language-modeling",
+  "updatedAt": "2026-12-21T12:41:37.466Z",
+  "lastActiveModule": "phases/01-math-foundations/06-probability-and-distributions",
+  "lastRoute": "/curriculum/phases/01-math-foundations/06-probability-and-distributions",
   "completedModules": [],
   "moduleQuizzes": {
     "phases/00-setup-and-tooling/01-dev-environment": {
@@ -54,8 +54,8 @@
     },
     "phases/01-math-foundations/02-vectors-matrices-operations": {
       "status": "in_progress",
-      "scrollPct": 59,
-      "lastVisitedAt": "2026-12-19T13:13:00.829Z",
+      "scrollPct": 14,
+      "lastVisitedAt": "2026-12-21T12:41:23.334Z",
       "title": "Vectors, Matrices & Operations",
       "route": "/curriculum/phases/01-math-foundations/02-vectors-matrices-operations"
     },
@@ -117,10 +117,17 @@
     },
     "phases/07-transformers-deep-dive/06-bert-masked-language-modeling": {
       "status": "in_progress",
-      "scrollPct": 81,
-      "lastVisitedAt": "2026-12-21T12:25:29.661Z",
+      "scrollPct": 76,
+      "lastVisitedAt": "2026-12-21T12:41:20.044Z",
       "title": "BERT — Masked Language Modeling",
       "route": "/curriculum/phases/07-transformers-deep-dive/06-bert-masked-language-modeling"
+    },
+    "phases/01-math-foundations/06-probability-and-distributions": {
+      "status": "in_progress",
+      "scrollPct": 34,
+      "lastVisitedAt": "2026-12-21T12:41:37.466Z",
+      "title": "Probability and Distributions",
+      "route": "/curriculum/phases/01-math-foundations/06-probability-and-distributions"
     }
   },
   "quests": {

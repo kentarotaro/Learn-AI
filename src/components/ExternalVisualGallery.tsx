@@ -14,7 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RichMathText } from './RichMathText.tsx';
-import { playCheckpoint, playClick } from '@/lib/soundEffects';
+import { playBack, playCheckpoint, playClick, playImageOpen, playLessonOpen } from '@/lib/soundEffects';
 import type { ExternalVisualRef } from '@/lib/externalVisuals';
 
 export interface LightboxFigure {
@@ -43,13 +43,21 @@ export function VisualLightboxModal({
   useEffect(() => {
     if (!figure) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        playBack();
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [figure, onClose]);
 
   if (!figure) return null;
+
+  const handleClose = () => {
+    playBack();
+    onClose();
+  };
 
   const copyCitation = () => {
     if (!figure.citationText) return;
@@ -62,7 +70,7 @@ export function VisualLightboxModal({
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-[2px]"
-      onClick={onClose}
+      onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-label={figure.title}
@@ -94,7 +102,7 @@ export function VisualLightboxModal({
             </div>
             <h3 className="mt-1.5 text-base font-medium text-foreground">{figure.title}</h3>
           </div>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close figure viewer">
+          <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Close figure viewer">
             <X className="h-4 w-4" />
           </Button>
         </div>
@@ -136,7 +144,15 @@ export function VisualLightboxModal({
             </span>
             <div className="flex flex-wrap items-center gap-2">
               {figure.relatedLessonPath && (
-                <Button asChild size="sm" variant="outline" onClick={onClose}>
+                <Button
+                  asChild
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    playLessonOpen();
+                    onClose();
+                  }}
+                >
                   <Link to={`/curriculum/${figure.relatedLessonPath}`}>
                     <BookOpen className="h-3.5 w-3.5" strokeWidth={1.5} />
                     {figure.relatedLessonLabel || 'Open lesson'}
@@ -292,7 +308,7 @@ export function ExternalVisualGallery({
                     alt={v.title}
                     className={compact ? 'h-32 w-full object-contain' : 'h-40 w-full object-contain'}
                     onClick={() => {
-                      playClick();
+                      playImageOpen();
                       setActiveFigure({
                         title: v.title,
                         caption: v.caption,
@@ -365,7 +381,7 @@ export function ExternalVisualGallery({
                     {v.relatedLessonPath && (
                       <Link
                         to={`/curriculum/${v.relatedLessonPath}`}
-                        onClick={() => playClick()}
+                        onClick={() => playLessonOpen()}
                         className="font-mono text-[10.5px] text-cobalt hover:underline"
                       >
                         {v.relatedLessonLabel || 'lesson →'}

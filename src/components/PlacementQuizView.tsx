@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/chart';
 import type { CatalogData, PlacementData } from '@/types';
 import { RichMathText } from './RichMathText.tsx';
-import { playClick, playComplete, playError } from '@/lib/soundEffects';
+import { playBack, playClick, playComplete, playError } from '@/lib/soundEffects';
 
 interface QuizRound {
   round: number;
@@ -346,7 +346,7 @@ export function PlacementQuizView({
                 variant="outline"
                 disabled={currentRound === 0}
                 onClick={() => {
-                  playClick();
+                  playBack();
                   setCurrentRound((r) => Math.max(0, r - 1));
                 }}
               >

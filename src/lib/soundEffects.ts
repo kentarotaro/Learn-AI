@@ -1,11 +1,16 @@
-// Curated sample-based UI sound effects (Mixkit Free License + Qvantor CC0)
-// served locally from public/sounds/ with zero-latency Web Audio buffer caching
-// and synthesized Web Audio fallback on first-gesture cold start.
+// Semantic sample-based UI sound effects (Mixkit Free License + Qvantor CC0)
+// served locally from public/sounds/ with zero-latency Web Audio buffer caching,
+// per-action distinct timbres, subtle organic pitch variation on repeated taps,
+// and synthesized Web Audio fallback on cold start.
 
 const STORAGE_KEY = 'studio-sound-enabled';
 
 export type SoundId =
   | 'click'
+  | 'lesson-open'
+  | 'image-open'
+  | 'node-tap'
+  | 'back'
   | 'toggle-on'
   | 'toggle-off'
   | 'checkpoint'
@@ -13,14 +18,21 @@ export type SoundId =
   | 'complete'
   | 'error';
 
-export const SOUND_MANIFEST: Record<SoundId, { url: string; gain: number }> = {
-  click: { url: '/sounds/click.wav', gain: 0.32 },
-  'toggle-on': { url: '/sounds/toggle-on.mp3', gain: 0.48 },
-  'toggle-off': { url: '/sounds/toggle-off.mp3', gain: 0.45 },
+export const SOUND_MANIFEST: Record<
+  SoundId,
+  { url: string; gain: number; pitchJitter?: number }
+> = {
+  click: { url: '/sounds/click.mp3', gain: 0.42, pitchJitter: 0.05 },
+  'lesson-open': { url: '/sounds/lesson-open.wav', gain: 0.34 },
+  'image-open': { url: '/sounds/image-open.mp3', gain: 0.46 },
+  'node-tap': { url: '/sounds/node-tap.mp3', gain: 0.48, pitchJitter: 0.06 },
+  back: { url: '/sounds/back.wav', gain: 0.30 },
+  'toggle-on': { url: '/sounds/toggle-on.mp3', gain: 0.46 },
+  'toggle-off': { url: '/sounds/toggle-off.mp3', gain: 0.44 },
   checkpoint: { url: '/sounds/checkpoint.mp3', gain: 0.48 },
-  success: { url: '/sounds/success.wav', gain: 0.42 },
-  complete: { url: '/sounds/complete.wav', gain: 0.46 },
-  error: { url: '/sounds/error.wav', gain: 0.38 },
+  success: { url: '/sounds/success.wav', gain: 0.40 },
+  complete: { url: '/sounds/complete.wav', gain: 0.44 },
+  error: { url: '/sounds/error.wav', gain: 0.36 },
 };
 
 let audioCtx: AudioContext | null = null;
@@ -96,10 +108,13 @@ function warmAllBuffers(ctx: AudioContext): void {
   }
 }
 
-function playBuffer(ctx: AudioContext, buf: AudioBuffer, volume: number): void {
+function playBuffer(ctx: AudioContext, buf: AudioBuffer, volume: number, pitchJitter = 0): void {
   const src = ctx.createBufferSource();
   const gain = ctx.createGain();
   src.buffer = buf;
+  if (pitchJitter > 0) {
+    src.playbackRate.value = 1 + (Math.random() * 2 - 1) * pitchJitter;
+  }
   gain.gain.setValueAtTime(volume, ctx.currentTime);
   src.connect(gain);
   gain.connect(ctx.destination);
@@ -132,7 +147,13 @@ function playSynthFallback(ctx: AudioContext, id: SoundId): void {
     osc.stop(now + duration + 0.02);
   };
 
-  if (id === 'click') playTone(640, 0, 0.045, 0.05, 'triangle', 460);
+  if (id === 'click') playTone(680, 0, 0.04, 0.045, 'triangle', 500);
+  else if (id === 'lesson-open') {
+    playTone(523.25, 0, 0.07, 0.045, 'sine');
+    playTone(659.25, 0.055, 0.11, 0.05, 'sine');
+  } else if (id === 'image-open') playTone(740, 0, 0.12, 0.045, 'sine', 980);
+  else if (id === 'node-tap') playTone(420, 0, 0.05, 0.05, 'triangle', 320);
+  else if (id === 'back') playTone(480, 0, 0.07, 0.045, 'sine', 300);
   else if (id === 'toggle-on') playTone(520, 0, 0.06, 0.045, 'sine', 740);
   else if (id === 'toggle-off') playTone(540, 0, 0.06, 0.045, 'sine', 360);
   else if (id === 'checkpoint') {
@@ -158,45 +179,65 @@ function triggerSound(id: SoundId): void {
   if (!ctx) return;
   warmAllBuffers(ctx);
 
+  const meta = SOUND_MANIFEST[id];
   const cached = bufferCache.get(id);
   if (cached) {
-    playBuffer(ctx, cached, SOUND_MANIFEST[id].gain);
+    playBuffer(ctx, cached, meta.gain, meta.pitchJitter ?? 0);
     return;
   }
 
-  // Decode on demand; if decoding finishes fast play the real sample, otherwise fallback cleanly.
   void loadBuffer(ctx, id).then((buf) => {
-    if (buf) playBuffer(ctx, buf, SOUND_MANIFEST[id].gain);
+    if (buf) playBuffer(ctx, buf, meta.gain, meta.pitchJitter ?? 0);
     else playSynthFallback(ctx, id);
   });
 }
 
-/** Crisp modern technology select click for buttons, tabs, and navigation. */
+/** Crisp short click for tabs, filters, quiz options, and general buttons. */
 export function playClick(): void {
   triggerSound('click');
 }
 
-/** Tactile Qvantor CC0 toggle switch on/off sound for switches, theme toggles, and panels. */
+/** Warm page-forward chime when opening a course, lesson, chapter, or study guide. */
+export function playLessonOpen(): void {
+  triggerSound('lesson-open');
+}
+
+/** Airy modal-open shimmer when inspecting an image, external paper figure, or fullscreen diagram. */
+export function playImageOpen(): void {
+  triggerSound('image-open');
+}
+
+/** Soft wooden tap when selecting a flowchart node, walkthrough step, roadmap phase, or Quest stage. */
+export function playNodeTap(): void {
+  triggerSound('node-tap');
+}
+
+/** Gentle downward return sound when closing a modal/Lightbox, going back, or stepping backwards. */
+export function playBack(): void {
+  triggerSound('back');
+}
+
+/** Physical switch on/off click for theme toggles, sound toggle, outline hide/show, and accordions. */
 export function playToggle(on = true): void {
   triggerSound(on ? 'toggle-on' : 'toggle-off');
 }
 
-/** Soft Qvantor CC0 bubble pop when saving checkpoints, notes, or copying citations. */
+/** Soft bubble pop when saving checkpoints, notes, scaffolding, or copying citations/code. */
 export function playCheckpoint(): void {
   triggerSound('checkpoint');
 }
 
-/** Clean positive interface chime when Python code runs cleanly or a Quest level passes. */
+/** Clean positive interface chime when Python code runs cleanly or sample tests pass. */
 export function playSuccess(): void {
   triggerSound('success');
 }
 
-/** Rewarding win notification chime when completing a lesson, quiz, placement, or opening a Quest chest. */
+/** Rewarding win chime when completing a lesson, passing a quiz, opening a chest, or submitting a Quest. */
 export function playComplete(): void {
   triggerSound('complete');
 }
 
-/** Soft negative interface tap on execution error or failed test case. */
+/** Soft negative interface tap on execution error, failed test, or locked item. */
 export function playError(): void {
   triggerSound('error');
 }

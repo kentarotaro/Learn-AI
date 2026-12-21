@@ -7,7 +7,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CurriculumRoadmap } from './CurriculumRoadmap.tsx';
 import { CERTIFICATION_TRACKS, getResourceProviderBadge } from '@/lib/externalVisuals';
-import { playClick } from '@/lib/soundEffects';
+import { playClick, playLessonOpen, playNodeTap, playToggle } from '@/lib/soundEffects';
 import type { CatalogData, ProgressState, ResourceItem } from '@/types';
 
 export function CurriculumExplorerView({
@@ -99,8 +99,11 @@ export function CurriculumExplorerView({
             <button
               type="button"
               onClick={() => {
-                playClick();
-                setShowRoadmap((v) => !v);
+                setShowRoadmap((v) => {
+                  const next = !v;
+                  playToggle(next);
+                  return next;
+                });
               }}
               className="inline-flex items-center gap-1.5 rounded-[3px] border border-border bg-card px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground hover:text-foreground cursor-pointer"
             >
@@ -164,6 +167,7 @@ export function CurriculumExplorerView({
                     <Link
                       key={lesson.id}
                       to={`/curriculum/${lesson.id}`}
+                      onClick={() => playLessonOpen()}
                       className="group flex items-center justify-between gap-3 border-b border-border py-3 last:border-b-0 transition-colors hover:bg-accent/40 px-1.5"
                     >
                       <div className="min-w-0">
@@ -340,7 +344,7 @@ export function ResourceCollectionView({
                       <button
                         type="button"
                         onClick={() => {
-                          playClick();
+                          playNodeTap();
                           setProviderFilter(selected ? 'all' : track.id);
                         }}
                         className="flex size-16 shrink-0 items-center justify-center rounded-[5px] border border-slate-200 bg-white p-2 cursor-pointer"
@@ -373,7 +377,7 @@ export function ResourceCollectionView({
                     <button
                       type="button"
                       onClick={() => {
-                        playClick();
+                        playNodeTap();
                         setProviderFilter(selected ? 'all' : track.id);
                       }}
                       className="mt-3 block text-left cursor-pointer"
@@ -408,7 +412,7 @@ export function ResourceCollectionView({
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5">
                     <Link
                       to={`/curriculum/${track.localDocPath}`}
-                      onClick={() => playClick()}
+                      onClick={() => playLessonOpen()}
                       className="font-mono text-[11px] font-medium text-foreground hover:text-cobalt"
                     >
                       start track →
@@ -464,6 +468,7 @@ export function ResourceCollectionView({
                 </div>
                 <Link
                   to={toUrl}
+                  onClick={() => playLessonOpen()}
                   className="mt-1.5 block text-[15px] font-medium leading-snug text-foreground transition-colors hover:text-cobalt"
                 >
                   {item.title}
@@ -478,6 +483,7 @@ export function ResourceCollectionView({
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 <Link
                   to={toUrl}
+                  onClick={() => playLessonOpen()}
                   className="font-mono text-[11.5px] text-foreground underline decoration-border underline-offset-4 hover:text-cobalt"
                 >
                   open document →

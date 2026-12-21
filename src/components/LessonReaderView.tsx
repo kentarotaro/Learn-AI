@@ -25,7 +25,15 @@ import { ExternalVisualGallery } from './ExternalVisualGallery.tsx';
 import { RichMathText } from './RichMathText.tsx';
 import { getBlueprintForModule } from '@/lib/paperDiagrams';
 import { getExternalVisualsForLesson } from '@/lib/externalVisuals';
-import { playCheckpoint, playClick, playComplete, playSuccess, playToggle } from '@/lib/soundEffects';
+import {
+  playBack,
+  playCheckpoint,
+  playClick,
+  playComplete,
+  playLessonOpen,
+  playSuccess,
+  playToggle,
+} from '@/lib/soundEffects';
 import type { CatalogData, DocResponse, ProgressState } from '@/types';
 
 interface LessonReaderViewProps {
@@ -69,9 +77,9 @@ export function LessonReaderView({
   });
 
   const toggleToc = () => {
-    playClick();
     setShowToc((prev) => {
       const next = !prev;
+      playToggle(next);
       try {
         localStorage.setItem('studio-toc-visible', next ? '1' : '0');
       } catch {
@@ -405,6 +413,7 @@ export function LessonReaderView({
                 <Link
                   key={item.path}
                   to={`${routePrefix}/${item.path}`}
+                  onClick={() => playLessonOpen()}
                   className="group flex items-start justify-between gap-3 rounded-[5px] border border-border bg-card p-4 transition-colors hover:border-foreground"
                 >
                   <div className="flex items-start gap-3 min-w-0">
@@ -806,6 +815,7 @@ export function LessonReaderView({
             {doc.prevModule ? (
               <Link
                 to={`/curriculum/${doc.prevModule.id}`}
+                onClick={() => playBack()}
                 className="group flex items-center gap-3 rounded-[4px] border border-border bg-card p-4 transition-colors hover:border-foreground"
               >
                 <ChevronLeft className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.5} />
@@ -823,6 +833,7 @@ export function LessonReaderView({
             {doc.nextModule && (
               <Link
                 to={`/curriculum/${doc.nextModule.id}`}
+                onClick={() => playLessonOpen()}
                 className="group flex items-center justify-end gap-3 rounded-[4px] border border-border bg-card p-4 text-right transition-colors hover:border-foreground"
               >
                 <div className="min-w-0">

@@ -25,7 +25,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { RichMathText } from './RichMathText.tsx';
-import { playCheckpoint, playClick, playComplete, playError, playSuccess } from '@/lib/soundEffects';
+import {
+  playBack,
+  playCheckpoint,
+  playClick,
+  playComplete,
+  playError,
+  playLessonOpen,
+  playNodeTap,
+  playSuccess,
+} from '@/lib/soundEffects';
 
 interface QuestWorldItem {
   id: string;
@@ -404,7 +413,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
 
   const openLevel = useCallback(
     (lv: QuestLevelItem) => {
-      playClick();
+      playNodeTap();
       setActiveLevelId(lv.id);
       setCode(progress.levelCode[lv.id] ?? lv.starterCode);
       setHintsShown(0);
@@ -571,7 +580,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
               size="sm"
               className="h-7 px-2.5 text-xs"
               onClick={() => {
-                playClick();
+                playBack();
                 setActiveLevelId(null);
               }}
             >
@@ -594,7 +603,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
 
           <Link
             to={activeLevel.lessonLink}
-            onClick={() => playClick()}
+            onClick={() => playLessonOpen()}
             className="inline-flex items-center gap-1 font-mono text-xs text-cobalt hover:underline"
           >
             Phase {activeLevel.phaseNumber} lesson
@@ -658,7 +667,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                       size="sm"
                       className="h-7 px-2.5 text-xs"
                       onClick={() => {
-                        playClick();
+                        playCheckpoint();
                         setHintsShown((n) => Math.min(activeLevel.hints.length, n + 1));
                       }}
                     >
@@ -692,7 +701,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                   size="sm"
                   className="h-7 px-2 text-xs text-muted-foreground"
                   onClick={() => {
-                    playClick();
+                    playBack();
                     setCode(activeLevel.starterCode);
                   }}
                 >

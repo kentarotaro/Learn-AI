@@ -15,7 +15,7 @@ import { PaperDiagram } from './PaperDiagram.tsx';
 import { ExternalVisualGallery } from './ExternalVisualGallery.tsx';
 import { DASHBOARD_DIAGRAM } from '@/lib/paperDiagrams';
 import { CERTIFICATION_TRACKS, EXTERNAL_ARCHITECTURE_VISUALS } from '@/lib/externalVisuals';
-import { playClick } from '@/lib/soundEffects';
+import { playClick, playLessonOpen } from '@/lib/soundEffects';
 import type { AppStateResponse, CatalogData } from '@/types';
 
 interface DashboardViewProps {
@@ -149,7 +149,7 @@ export function DashboardView({ catalog, appState, isDark }: DashboardViewProps)
 
             {activeLesson && (
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Button asChild size="lg" onClick={() => playClick()}>
+                <Button asChild size="lg" onClick={() => playLessonOpen()}>
                   <Link to={`/curriculum/${activeLesson.id}`}>
                     {activeCheckpoint && activeCheckpoint.scrollPct > 5 && activeCheckpoint.status === 'in_progress'
                       ? `Resume checkpoint (${activeCheckpoint.scrollPct}%)`
@@ -488,7 +488,7 @@ export function DashboardView({ catalog, appState, isDark }: DashboardViewProps)
                   <Link
                     key={cp.id}
                     to={targetUrl}
-                    onClick={() => playClick()}
+                    onClick={() => playLessonOpen()}
                     className="group flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs transition-colors hover:bg-accent/50"
                   >
                     <div className="min-w-0 flex items-center gap-2">
@@ -584,7 +584,7 @@ export function DashboardView({ catalog, appState, isDark }: DashboardViewProps)
               <Link
                 key={track.id}
                 to={`/curriculum/${track.localDocPath}`}
-                onClick={() => playClick()}
+                onClick={() => playLessonOpen()}
                 className="group flex items-center gap-3.5 rounded-[4px] border border-border bg-card p-3 transition-colors hover:border-foreground"
               >
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-[4px] border border-slate-200 bg-white p-1.5">

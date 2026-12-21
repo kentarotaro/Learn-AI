@@ -32,7 +32,7 @@ import {
   type NodeTone,
   type PaperDiagramSpec,
 } from '@/lib/paperDiagrams';
-import { playClick } from '@/lib/soundEffects';
+import { playBack, playImageOpen, playNodeTap, playToggle } from '@/lib/soundEffects';
 
 interface PaperDiagramProps {
   spec: PaperDiagramSpec;
@@ -507,7 +507,8 @@ function DiagramSvgCanvas({
                 onMouseLeave={() => onHoverNode(null)}
                 onClick={(e) => {
                   e.stopPropagation();
-                  playClick();
+                  if (selectedId === node.id) playBack();
+                  else playNodeTap();
                   onSelectNode(selectedId === node.id ? null : node.id);
                 }}
               >
@@ -632,7 +633,7 @@ export const PaperDiagram = React.memo(function PaperDiagram({
 
   const handleTogglePlay = () => {
     if (spec.steps.length === 0) return;
-    playClick();
+    playToggle(!playing);
     if (playing) {
       setPlaying(false);
       return;
@@ -644,7 +645,7 @@ export const PaperDiagram = React.memo(function PaperDiagram({
 
   const handlePrevStep = () => {
     if (spec.steps.length === 0) return;
-    playClick();
+    playBack();
     setPlaying(false);
     setSelectedId(null);
     setActiveStepIdx((prev) => (prev === null ? 0 : Math.max(0, prev - 1)));
@@ -652,14 +653,14 @@ export const PaperDiagram = React.memo(function PaperDiagram({
 
   const handleNextStep = () => {
     if (spec.steps.length === 0) return;
-    playClick();
+    playNodeTap();
     setPlaying(false);
     setSelectedId(null);
     setActiveStepIdx((prev) => (prev === null ? 0 : Math.min(spec.steps.length - 1, prev + 1)));
   };
 
   const handleReset = () => {
-    playClick();
+    playBack();
     setPlaying(false);
     setActiveStepIdx(null);
     setSelectedId(null);
@@ -668,11 +669,11 @@ export const PaperDiagram = React.memo(function PaperDiagram({
   };
 
   const zoomIn = () => {
-    playClick();
+    playToggle(true);
     setZoom((z) => Math.min(2.2, Math.round((z + 0.25) * 100) / 100));
   };
   const zoomOut = () => {
-    playClick();
+    playToggle(false);
     setZoom((z) => {
       const next = Math.max(1, Math.round((z - 0.25) * 100) / 100);
       if (next <= 1) setPan({ x: 0, y: 0 });
@@ -768,7 +769,7 @@ export const PaperDiagram = React.memo(function PaperDiagram({
             variant="outline"
             size="icon"
             onClick={() => {
-              playClick();
+              playImageOpen();
               setFullscreen(true);
             }}
             aria-label="Fullscreen diagram"

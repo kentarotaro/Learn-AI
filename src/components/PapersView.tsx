@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { playCheckpoint, playClick } from '@/lib/soundEffects';
+import { playCheckpoint, playClick, playImageOpen, playLessonOpen } from '@/lib/soundEffects';
 import {
   CitedFigureImage,
   ExternalVisualGallery,
@@ -104,7 +104,7 @@ function PaperCard({
             <Link
               key={p}
               to={`/curriculum?phase=${p}`}
-              onClick={() => playClick()}
+              onClick={() => playLessonOpen()}
               className="label-chip text-cobalt hover:border-cobalt"
             >
               P{p}
@@ -225,7 +225,7 @@ function PaperCard({
               alt={paper.title}
               className={compact ? 'h-24 w-full object-contain' : 'h-32 w-full object-contain'}
               onClick={() => {
-                playClick();
+                playImageOpen();
                 onInspectFigure?.({
                   title: paper.title,
                   caption: paper.figureCaption || paper.whyItMatters || paper.abstract,

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { INK, INK_DARK, TONE_STYLES, TONE_STYLES_DARK, type NodeTone } from '@/lib/paperDiagrams';
-import { playClick } from '@/lib/soundEffects';
+import { playClick, playLessonOpen, playNodeTap } from '@/lib/soundEffects';
 import type { CatalogData, LessonItem, PhaseItem, ProgressState } from '@/types';
 
 interface CurriculumRoadmapProps {
@@ -328,7 +328,7 @@ export const CurriculumRoadmap = React.memo(function CurriculumRoadmap({
             <g
               style={{ cursor: 'pointer' }}
               onClick={() => {
-                playClick();
+                playLessonOpen();
                 navigate(`/curriculum/${progress.lastActiveModule || 'phases/01-math-foundations/01-linear-algebra-intuition'}`);
               }}
             >
@@ -402,7 +402,10 @@ export const CurriculumRoadmap = React.memo(function CurriculumRoadmap({
                 {/* Central Phase Pill Milestone Node with Circular Emblem */}
                 <g
                   style={{ cursor: 'pointer' }}
-                  onClick={() => onSelectPhase(isSelected ? 'all' : phase.number)}
+                  onClick={() => {
+                    playNodeTap();
+                    onSelectPhase(isSelected ? 'all' : phase.number);
+                  }}
                 >
                   {isSelected && (
                     <rect
@@ -472,7 +475,7 @@ export const CurriculumRoadmap = React.memo(function CurriculumRoadmap({
                       key={leaf.lesson.id}
                       style={{ cursor: 'pointer' }}
                       onClick={() => {
-                        playClick();
+                        playLessonOpen();
                         navigate(`/curriculum/${leaf.lesson.id}`);
                       }}
                     >

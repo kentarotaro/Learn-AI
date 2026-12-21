@@ -56,7 +56,7 @@ import { CurriculumExplorerView, ResourceCollectionView } from './components/Res
 import { PlaygroundView } from './components/PlaygroundView.tsx';
 import { PapersView } from './components/PapersView.tsx';
 import { SearchModal } from './components/SearchModal.tsx';
-import { isSoundEnabled, playClick, playToggle, setSoundEnabled } from './lib/soundEffects.ts';
+import { isSoundEnabled, playClick, playLessonOpen, playToggle, setSoundEnabled } from './lib/soundEffects.ts';
 import type { AppStateResponse, CatalogData } from './types.ts';
 
 function AppSidebar({
@@ -237,7 +237,7 @@ function AppSidebar({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          playClick();
+                          playToggle(!isOpen);
                         }}
                         className="flex h-8 w-full items-center justify-between gap-2 rounded-[3px] px-2 text-left text-[12.5px] text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent/60 cursor-pointer"
                       >
@@ -271,7 +271,7 @@ function AppSidebar({
                                 to={targetUrl}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  playClick();
+                                  playLessonOpen();
                                   setMobileOpen(false);
                                 }}
                                 className={`flex items-center justify-between gap-1.5 rounded-[2px] px-2 py-1 text-[12px] transition-colors ${

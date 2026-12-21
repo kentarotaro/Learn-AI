@@ -11,7 +11,7 @@ import { Check, Copy, Play } from 'lucide-react';
 import { PaperDiagram } from './PaperDiagram.tsx';
 import { MathBlock, normalizeMathDelimiters } from './RichMathText.tsx';
 import { compileMermaidToPaperSpec } from '@/lib/paperDiagrams';
-import { playClick } from '@/lib/soundEffects';
+import { playCheckpoint, playLessonOpen } from '@/lib/soundEffects';
 
 declare global {
   interface Window {
@@ -203,14 +203,14 @@ function CodeBlock({
   const isPython = language === 'python' || language === 'py';
 
   const handleCopy = () => {
-    playClick();
+    playCheckpoint();
     void navigator.clipboard.writeText(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
 
   const handleOpenInPlayground = async () => {
-    playClick();
+    playLessonOpen();
     setOpening(true);
     try {
       const cleanPath = docPath
