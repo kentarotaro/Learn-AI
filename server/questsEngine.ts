@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { resolvePythonExecutable } from './playgroundRunner.ts';
+import { DSA_PROBLEM_BANK } from './dsaProblems.ts';
 
 export type QuestDifficulty = 'Easy' | 'Medium' | 'Hard';
 
@@ -20,6 +21,10 @@ export interface QuestLevel {
   id: string;
   level: number;
   worldId: string;
+  track?: 'ai-quest' | 'dsa-pattern';
+  pattern?: string;
+  leetcodeNum?: number;
+  sourceCredit?: string;
   title: string;
   difficulty: QuestDifficulty;
   xp: number;
@@ -601,19 +606,53 @@ export const QUEST_LEVELS: QuestLevel[] = [
   },
 ];
 
+const AI_QUEST_PATTERNS: Record<string, string> = {
+  'lv-01-dot-cosine': 'Vectors & Similarity',
+  'lv-02-matmul': 'Matrix Kernel',
+  'lv-03-standardize': 'Feature Scaling',
+  'lv-04-stable-softmax': 'Numerical Stability',
+  'lv-05-autodiff-neuron': 'Autodiff & Chain Rule',
+  'lv-06-cross-entropy': 'Loss Functions',
+  'lv-07-rmsnorm': 'Layer Normalization',
+  'lv-08-bpe-merge': 'BPE Tokenization',
+  'lv-09-causal-mask': 'Attention Masking',
+  'lv-10-scaled-attention': 'Self-Attention',
+  'lv-11-rope-rotate': 'Rotary Position (RoPE)',
+  'lv-12-topk-sampling': 'LLM Decoding',
+  'lv-13-hybrid-rag': 'Hybrid RAG',
+  'lv-14-rrf-fusion': 'Rank Fusion (RRF)',
+  'lv-15-mcp-validator': 'MCP Tool Schema',
+  'lv-16-macro-f1': 'Evaluation Metrics',
+};
+
+export const ALL_PROBLEMS: QuestLevel[] = [
+  ...QUEST_LEVELS.map((lv) => ({
+    ...lv,
+    track: 'ai-quest' as const,
+    pattern: lv.pattern || AI_QUEST_PATTERNS[lv.id] || 'AI Kernel',
+  })),
+  ...DSA_PROBLEM_BANK,
+];
+
+function toPublicProblem(lv: QuestLevel) {
+  return {
+    ...lv,
+    sampleCount: lv.testCases.filter((tc) => !tc.hidden).length,
+    totalCases: lv.testCases.length,
+    testCases: lv.testCases.map((tc) => ({
+      name: tc.name,
+      inputPreview: tc.hidden ? 'Hidden test case' : tc.inputPreview,
+      hidden: Boolean(tc.hidden),
+    })),
+  };
+}
+
 export function getPublicQuestCatalog() {
+  const publicAll = ALL_PROBLEMS.map(toPublicProblem);
   return {
     worlds: QUEST_WORLDS,
-    levels: QUEST_LEVELS.map((lv) => ({
-      ...lv,
-      sampleCount: lv.testCases.filter((tc) => !tc.hidden).length,
-      totalCases: lv.testCases.length,
-      testCases: lv.testCases.map((tc) => ({
-        name: tc.name,
-        inputPreview: tc.hidden ? 'Hidden test case' : tc.inputPreview,
-        hidden: Boolean(tc.hidden),
-      })),
-    })),
+    levels: publicAll.filter((p) => p.track === 'ai-quest'),
+    problems: publicAll,
   };
 }
 
@@ -731,7 +770,7 @@ export async function gradeQuestSubmission(
   code: string,
   mode: 'sample' | 'submit'
 ): Promise<QuestGradeResult> {
-  const level = QUEST_LEVELS.find((l) => l.id === levelId);
+  const level = ALL_PROBLEMS.find((l) => l.id === levelId);
   if (!level) {
     return {
       ok: false,

@@ -56,6 +56,7 @@ import { CurriculumExplorerView, ResourceCollectionView } from './components/Res
 import { PlaygroundView } from './components/PlaygroundView.tsx';
 import { PapersView } from './components/PapersView.tsx';
 import { SearchModal } from './components/SearchModal.tsx';
+import { StudyTimerWidget } from './components/StudyTimerWidget.tsx';
 import { isSoundEnabled, playClick, playLessonOpen, playToggle, setSoundEnabled } from './lib/soundEffects.ts';
 import type { AppStateResponse, CatalogData } from './types.ts';
 
@@ -414,6 +415,8 @@ function TopHeaderBar({
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
+        <StudyTimerWidget />
+
         <button
           type="button"
           onClick={onOpenSearch}

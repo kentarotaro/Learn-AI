@@ -285,7 +285,7 @@ export function PlaygroundView({
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const fileParam = searchParams.get('file');
-  const [mode, setMode] = useState<'quest' | 'files'>(() => (fileParam ? 'files' : 'quest'));
+  const [mode, setMode] = useState<'quest' | 'problems' | 'files'>(() => (fileParam ? 'files' : 'quest'));
 
   const [tree, setTree] = useState<PlaygroundTreeNode[]>([]);
   const [flatFiles, setFlatFiles] = useState<PlaygroundFlatFile[]>([]);
@@ -559,7 +559,21 @@ export function PlaygroundView({
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              Quest Arena (16 Levels)
+              Quest Map (16)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                setMode('problems');
+              }}
+              className={`rounded-[3px] px-2.5 py-1 transition-colors cursor-pointer ${
+                mode === 'problems'
+                  ? 'bg-card font-medium text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Problem Set (42)
             </button>
             <button
               type="button"
@@ -587,8 +601,8 @@ export function PlaygroundView({
         </div>
       </div>
 
-      {mode === 'quest' ? (
-        <QuestArenaView isDark={isDark} />
+      {mode === 'quest' || mode === 'problems' ? (
+        <QuestArenaView isDark={isDark} viewMode={mode === 'problems' ? 'problems' : 'map'} />
       ) : (
         /* Main Split-Pane IDE Shell (Free Files & Scratch Mode) */
         <div className="grid grid-cols-1 overflow-hidden rounded-[4px] border border-border bg-card lg:grid-cols-[260px_minmax(0,1fr)]">

@@ -22,7 +22,7 @@ import {
   stopActivePythonRun,
 } from './playgroundRunner.ts';
 import { fetchArxivNewPapers, getFoundationalPapers } from './papersService.ts';
-import { QUEST_LEVELS, getPublicQuestCatalog, gradeQuestSubmission } from './questsEngine.ts';
+import { ALL_PROBLEMS, getPublicQuestCatalog, gradeQuestSubmission } from './questsEngine.ts';
 
 const MIME_MAP: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -58,6 +58,7 @@ export interface QuestProgressState {
   xp: number;
   levelCode: Record<string, string>;
   openedChests: string[];
+  bestTimes: Record<string, number>;
 }
 
 export interface ProgressState {
@@ -229,8 +230,12 @@ function readProgressFile(progressPath: string): ProgressState {
                     ? parsed.quests.levelCode
                     : {},
                 openedChests: Array.isArray(parsed.quests.openedChests) ? parsed.quests.openedChests : [],
+                bestTimes:
+                  parsed.quests.bestTimes && typeof parsed.quests.bestTimes === 'object'
+                    ? parsed.quests.bestTimes
+                    : {},
               }
-            : { solvedIds: [], xp: 0, levelCode: {}, openedChests: [] },
+            : { solvedIds: [], xp: 0, levelCode: {}, openedChests: [], bestTimes: {} },
       };
     } catch {
       // fall through
@@ -244,7 +249,7 @@ function readProgressFile(progressPath: string): ProgressState {
     moduleQuizzes: {},
     notes: {},
     checkpoints: {},
-    quests: { solvedIds: [], xp: 0, levelCode: {}, openedChests: [] },
+    quests: { solvedIds: [], xp: 0, levelCode: {}, openedChests: [], bestTimes: {} },
   };
 }
 
@@ -1025,6 +1030,9 @@ export function createApiMiddleware(workspaceRoot: string) {
         const levelId = String(body.levelId || '').trim();
         const code = String(body.code ?? '');
         const mode = body.mode === 'submit' ? 'submit' : 'sample';
+        const rawElapsed = typeof body.elapsedSec === 'number' && Number.isFinite(body.elapsedSec)
+          ? Math.max(0, Math.round(body.elapsedSec))
+          : undefined;
         if (!levelId) return sendJson(res, 400, { error: 'levelId required' });
 
         const progress = readProgressFile(progressPath);
@@ -1033,14 +1041,23 @@ export function createApiMiddleware(workspaceRoot: string) {
         const grade = await gradeQuestSubmission(workspaceRoot, levelId, code, mode);
         let newlyCleared = false;
         let xpAwarded = 0;
+        let isNewBest = false;
+        let bestTimeSec = progress.quests.bestTimes[levelId];
 
         if (mode === 'submit' && grade.allPassed) {
-          const lv = QUEST_LEVELS.find((l) => l.id === levelId);
+          const lv = ALL_PROBLEMS.find((l) => l.id === levelId);
           if (lv && !progress.quests.solvedIds.includes(levelId)) {
             progress.quests.solvedIds.push(levelId);
             progress.quests.xp += lv.xp;
             newlyCleared = true;
             xpAwarded = lv.xp;
+          }
+          if (typeof rawElapsed === 'number') {
+            if (bestTimeSec === undefined || rawElapsed < bestTimeSec) {
+              bestTimeSec = rawElapsed;
+              progress.quests.bestTimes[levelId] = rawElapsed;
+              isNewBest = true;
+            }
           }
         }
 
@@ -1051,6 +1068,9 @@ export function createApiMiddleware(workspaceRoot: string) {
           ...grade,
           newlyCleared,
           xpAwarded,
+          solveTimeSec: rawElapsed,
+          bestTimeSec,
+          isNewBest,
           progress: progress.quests,
         });
       }

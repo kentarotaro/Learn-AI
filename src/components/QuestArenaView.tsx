@@ -11,11 +11,17 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Circle,
+  ExternalLink,
   Lock,
+  Pause,
   Play,
   RotateCcw,
+  Search,
   Send,
+  Shuffle,
   Lightbulb,
+  Timer,
   Trophy,
   Unlock,
   X,
@@ -23,8 +29,10 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { RichMathText } from './RichMathText.tsx';
+import { formatClock } from './StudyTimerWidget.tsx';
 import {
   playBack,
   playCheckpoint,
@@ -34,6 +42,7 @@ import {
   playLessonOpen,
   playNodeTap,
   playSuccess,
+  playToggle,
 } from '@/lib/soundEffects';
 
 interface QuestWorldItem {
@@ -49,6 +58,10 @@ interface QuestLevelItem {
   id: string;
   level: number;
   worldId: string;
+  track?: 'ai-quest' | 'dsa-pattern';
+  pattern?: string;
+  leetcodeNum?: number;
+  sourceCredit?: string;
   title: string;
   difficulty: 'Easy' | 'Medium' | 'Hard';
   xp: number;
@@ -70,6 +83,7 @@ interface QuestProgress {
   xp: number;
   levelCode: Record<string, string>;
   openedChests?: string[];
+  bestTimes?: Record<string, number>;
 }
 
 interface QuestCaseVerdict {
@@ -97,6 +111,9 @@ interface GradeResponse {
   cases: QuestCaseVerdict[];
   newlyCleared?: boolean;
   xpAwarded?: number;
+  solveTimeSec?: number;
+  bestTimeSec?: number;
+  isNewBest?: boolean;
   progress?: QuestProgress;
 }
 
@@ -358,17 +375,32 @@ function StageEmblemGlyph({
   );
 }
 
-export function QuestArenaView({ isDark }: { isDark: boolean }) {
+export function QuestArenaView({
+  isDark,
+  viewMode = 'map',
+}: {
+  isDark: boolean;
+  viewMode?: 'map' | 'problems';
+}) {
   const [worlds, setWorlds] = useState<QuestWorldItem[]>([]);
   const [levels, setLevels] = useState<QuestLevelItem[]>([]);
+  const [allProblems, setAllProblems] = useState<QuestLevelItem[]>([]);
   const [progress, setProgress] = useState<QuestProgress>({
     solvedIds: [],
     xp: 0,
     levelCode: {},
     openedChests: [],
+    bestTimes: {},
   });
   const [loading, setLoading] = useState(true);
   const [unlockAll, setUnlockAll] = useState(false);
+
+  // Problem Set filter states
+  const [trackFilter, setTrackFilter] = useState<'all' | 'ai-quest' | 'dsa-pattern'>('all');
+  const [diffFilter, setDiffFilter] = useState<'all' | 'Easy' | 'Medium' | 'Hard'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'solved'>('all');
+  const [patternFilter, setPatternFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const [activeLevelId, setActiveLevelId] = useState<string | null>(null);
   const [activeChestModal, setActiveChestModal] = useState<(WorldChestInfo & { newlyOpened?: boolean }) | null>(null);
@@ -379,6 +411,12 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
   const [verdict, setVerdict] = useState<GradeResponse | null>(null);
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(0);
 
+  // Per-problem live solve timer (tracks how fast the learner solves the active case)
+  const [solveSeconds, setSolveSeconds] = useState(0);
+  const [timerPaused, setTimerPaused] = useState(false);
+  const solveSecondsRef = useRef(0);
+  solveSecondsRef.current = solveSeconds;
+
   const codeRef = useRef(code);
   codeRef.current = code;
   const activeLevelIdRef = useRef(activeLevelId);
@@ -388,12 +426,24 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
     fetch('/api/quests')
       .then((r) => r.json())
       .then((d) => {
+        const lvs = (d.levels || []) as QuestLevelItem[];
+        const probs = (d.problems || lvs) as QuestLevelItem[];
         setWorlds(d.worlds || []);
-        setLevels(d.levels || []);
-        setProgress(d.progress || { solvedIds: [], xp: 0, levelCode: {}, openedChests: [] });
+        setLevels(lvs);
+        setAllProblems(probs);
+        setProgress(d.progress || { solvedIds: [], xp: 0, levelCode: {}, openedChests: [], bestTimes: {} });
       })
       .finally(() => setLoading(false));
   }, []);
+
+  // Tick live solve timer every second while a problem is open and not paused
+  useEffect(() => {
+    if (!activeLevelId || timerPaused) return;
+    const id = window.setInterval(() => {
+      setSolveSeconds((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeLevelId, timerPaused]);
 
   const solvedSet = useMemo(() => new Set(progress.solvedIds), [progress.solvedIds]);
   const openedChestSet = useMemo(() => new Set(progress.openedChests || []), [progress.openedChests]);
@@ -407,9 +457,31 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
   }, [levels, solvedSet]);
 
   const activeLevel = useMemo(
-    () => (activeLevelId ? levels.find((l) => l.id === activeLevelId) ?? null : null),
-    [activeLevelId, levels]
+    () => (activeLevelId ? allProblems.find((l) => l.id === activeLevelId) ?? null : null),
+    [activeLevelId, allProblems]
   );
+
+  const availablePatterns = useMemo(() => {
+    const set = new Set<string>();
+    for (const p of allProblems) {
+      if (p.pattern) set.add(p.pattern);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [allProblems]);
+
+  const filteredProblems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return allProblems.filter((p) => {
+      if (trackFilter !== 'all' && (p.track || 'ai-quest') !== trackFilter) return false;
+      if (diffFilter !== 'all' && p.difficulty !== diffFilter) return false;
+      if (statusFilter === 'solved' && !solvedSet.has(p.id)) return false;
+      if (statusFilter === 'todo' && solvedSet.has(p.id)) return false;
+      if (patternFilter !== 'all' && p.pattern !== patternFilter) return false;
+      if (!q) return true;
+      const hay = `${p.title} ${p.pattern || ''} ${p.functionName} ${p.leetcodeNum ? `#${p.leetcodeNum}` : ''} ${p.summary}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [allProblems, diffFilter, patternFilter, searchQuery, solvedSet, statusFilter, trackFilter]);
 
   const openLevel = useCallback(
     (lv: QuestLevelItem) => {
@@ -419,6 +491,8 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
       setHintsShown(0);
       setVerdict(null);
       setSelectedCaseIdx(0);
+      setSolveSeconds(0);
+      setTimerPaused(false);
     },
     [progress.levelCode]
   );
@@ -455,7 +529,12 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
       const res = await fetch('/api/quests/grade', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ levelId: id, code: codeRef.current, mode }),
+        body: JSON.stringify({
+          levelId: id,
+          code: codeRef.current,
+          mode,
+          elapsedSec: solveSecondsRef.current,
+        }),
       });
       const data = (await res.json()) as GradeResponse;
       setVerdict(data);
@@ -464,8 +543,12 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
       if (data.progress) setProgress(data.progress);
 
       if (data.allPassed) {
-        if (mode === 'submit') playComplete();
-        else playSuccess();
+        if (mode === 'submit') {
+          setTimerPaused(true);
+          playComplete();
+        } else {
+          playSuccess();
+        }
       } else {
         playError();
       }
@@ -564,11 +647,13 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
     );
   }
 
-  // ===================== CODING ARENA VIEW (LEETCODE SPLIT-PANE) =====================
+  // ===================== CODING ARENA VIEW (LEETCODE SPLIT-PANE + LIVE CASE TIMER) =====================
   if (activeLevel) {
     const isCleared = solvedSet.has(activeLevel.id);
-    const nextLevel = levels.find((l) => l.level === activeLevel.level + 1) ?? null;
+    const activeIdx = allProblems.findIndex((l) => l.id === activeLevel.id);
+    const nextLevel = activeIdx >= 0 && activeIdx + 1 < allProblems.length ? allProblems[activeIdx + 1] : null;
     const activeCase = verdict?.cases?.[selectedCaseIdx] ?? null;
+    const bestSec = progress.bestTimes?.[activeLevel.id];
 
     return (
       <div className="space-y-4">
@@ -585,10 +670,13 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
               }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Quest Map
+              {viewMode === 'problems' ? 'Problem Set' : 'Quest Map'}
             </Button>
-            <span className="font-mono text-xs text-muted-foreground">Lv {activeLevel.level}</span>
+            <span className="font-mono text-xs text-muted-foreground">
+              {activeLevel.leetcodeNum ? `LC #${activeLevel.leetcodeNum}` : `Lv ${activeLevel.level}`}
+            </span>
             <h2 className="text-[15px] font-medium text-foreground">{activeLevel.title}</h2>
+            {activeLevel.pattern && <span className="label-chip">{activeLevel.pattern}</span>}
             <span className={`rounded-[2px] border px-2 py-0.5 font-mono text-[10.5px] ${difficultyChipClass(activeLevel.difficulty)}`}>
               {activeLevel.difficulty}
             </span>
@@ -596,19 +684,59 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
             {isCleared && (
               <span className="inline-flex items-center gap-1 rounded-[2px] border border-[#84cc16]/60 bg-[#c7f284]/20 px-2 py-0.5 font-mono text-[10.5px] text-foreground">
                 <Check className="h-3 w-3" />
-                Cleared
+                Solved
               </span>
             )}
           </div>
 
-          <Link
-            to={activeLevel.lessonLink}
-            onClick={() => playLessonOpen()}
-            className="inline-flex items-center gap-1 font-mono text-xs text-cobalt hover:underline"
-          >
-            Phase {activeLevel.phaseNumber} lesson
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Live Per-Case Solve Stopwatch + Best Time Record */}
+            <div className="inline-flex items-center rounded-[3px] border border-border bg-muted/40 font-mono text-xs tabular-nums">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-foreground">
+                <Timer className="h-3.5 w-3.5 text-cobalt" strokeWidth={1.6} />
+                <span className="font-medium">{formatClock(solveSeconds)}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextPaused = !timerPaused;
+                  playToggle(!nextPaused);
+                  setTimerPaused(nextPaused);
+                }}
+                title={timerPaused ? 'Resume case timer' : 'Pause case timer'}
+                className="border-l border-border px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              >
+                {timerPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playBack();
+                  setSolveSeconds(0);
+                  setTimerPaused(false);
+                }}
+                title="Reset case timer"
+                className="border-l border-border px-2 py-1 text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+              </button>
+            </div>
+
+            {typeof bestSec === 'number' && (
+              <span className="label-chip tabular-nums text-foreground" title="Fastest accepted submission time">
+                Best {formatClock(bestSec)}
+              </span>
+            )}
+
+            <Link
+              to={activeLevel.lessonLink}
+              onClick={() => playLessonOpen()}
+              className="inline-flex items-center gap-1 font-mono text-xs text-cobalt hover:underline"
+            >
+              Phase {activeLevel.phaseNumber} lesson
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -758,13 +886,15 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                   <div className="flex items-center gap-2 text-xs font-medium text-foreground">
                     <Trophy className="h-4 w-4 text-cobalt" />
                     <span>
-                      Accepted! {verdict.passedCount}/{verdict.totalCount} test cases passed
-                      {verdict.newlyCleared ? ` · +${verdict.xpAwarded} XP unlocked` : ''}
+                      Accepted! {verdict.passedCount}/{verdict.totalCount} passed
+                      {typeof verdict.solveTimeSec === 'number' ? ` · Solved in ${formatClock(verdict.solveTimeSec)}` : ''}
+                      {verdict.isNewBest ? ' · Personal Best!' : ''}
+                      {verdict.newlyCleared ? ` · +${verdict.xpAwarded} XP` : ''}
                     </span>
                   </div>
                   {nextLevel && (
                     <Button size="sm" className="h-7 px-2.5 text-xs" onClick={() => openLevel(nextLevel)}>
-                      Next: Lv {nextLevel.level}
+                      Next: {nextLevel.leetcodeNum ? `#${nextLevel.leetcodeNum}` : `Lv ${nextLevel.level}`}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Button>
                   )}
@@ -856,6 +986,255 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
               )}
             </div>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ===================== LEETCODE PROBLEM SET TABLE VIEW (ALL 42 AI + DSA PROBLEMS) =====================
+  if (viewMode === 'problems') {
+    const aiProblems = allProblems.filter((p) => (p.track || 'ai-quest') === 'ai-quest');
+    const dsaProblems = allProblems.filter((p) => p.track === 'dsa-pattern');
+    const aiSolved = aiProblems.filter((p) => solvedSet.has(p.id)).length;
+    const dsaSolved = dsaProblems.filter((p) => solvedSet.has(p.id)).length;
+    const totalSolvedAll = allProblems.filter((p) => solvedSet.has(p.id)).length;
+
+    const pickRandom = () => {
+      const pool = filteredProblems.filter((p) => !solvedSet.has(p.id));
+      const list = pool.length > 0 ? pool : filteredProblems;
+      if (list.length === 0) return;
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      openLevel(chosen);
+    };
+
+    return (
+      <div className="space-y-4">
+        {/* Problem Set Header & KPI Summary */}
+        <Card>
+          <CardContent className="p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                  <span>{getRankTitle(totalSolvedAll)}</span>
+                  <span>·</span>
+                  <span className="font-semibold text-foreground tabular-nums">{progress.xp} XP</span>
+                  <span>·</span>
+                  <span className="tabular-nums">
+                    Solved {totalSolvedAll}/{allProblems.length}
+                  </span>
+                  <span>·</span>
+                  <span className="tabular-nums">
+                    AI {aiSolved}/{aiProblems.length} · DSA {dsaSolved}/{dsaProblems.length}
+                  </span>
+                </div>
+                <h2 className="mt-1 text-lg font-medium text-foreground">
+                  Coding Problem Set (AI Engineering + LeetCode DSA Patterns)
+                </h2>
+              </div>
+
+              <Button size="sm" variant="outline" onClick={pickRandom}>
+                <Shuffle className="h-3.5 w-3.5" />
+                Pick random
+              </Button>
+            </div>
+
+            {/* Filters Row */}
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: `All (${allProblems.length})` },
+                    { id: 'ai-quest', label: `AI Engineering (${aiProblems.length})` },
+                    { id: 'dsa-pattern', label: `DSA Patterns (${dsaProblems.length})` },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setTrackFilter(t.id);
+                    }}
+                    className={`rounded-[3px] border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      trackFilter === t.id
+                        ? 'border-foreground bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+
+                <span className="mx-1 hidden h-4 w-px bg-border sm:inline-block" />
+
+                {(['all', 'Easy', 'Medium', 'Hard'] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setDiffFilter(d);
+                    }}
+                    className={`rounded-[3px] border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      diffFilter === d
+                        ? 'border-foreground bg-accent font-medium text-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {d === 'all' ? 'Any diff' : d}
+                  </button>
+                ))}
+
+                <span className="mx-1 hidden h-4 w-px bg-border sm:inline-block" />
+
+                {(['all', 'todo', 'solved'] as const).map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setStatusFilter(st);
+                    }}
+                    className={`rounded-[3px] border px-2 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      statusFilter === st
+                        ? 'border-foreground bg-accent font-medium text-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {st === 'all' ? 'All status' : st === 'todo' ? 'Todo' : 'Solved'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={patternFilter}
+                  onChange={(e) => {
+                    playClick();
+                    setPatternFilter(e.target.value);
+                  }}
+                  className="h-8 rounded-[3px] border border-input bg-background px-2.5 font-mono text-[11.5px] text-foreground outline-none focus:border-cobalt"
+                >
+                  <option value="all">All patterns ({availablePatterns.length})</option>
+                  {availablePatterns.map((pat) => (
+                    <option key={pat} value={pat}>
+                      {pat}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="relative w-full sm:w-56">
+                  <Search className="pointer-events-none absolute top-2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search problem or #..."
+                    className="h-8 pl-8 text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* LeetCode-style Problem Table */}
+        <div className="overflow-x-auto rounded-[5px] border border-border bg-card">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-border bg-muted/50 font-mono text-[11px] text-muted-foreground">
+              <tr>
+                <th className="w-10 px-3.5 py-2.5 font-normal">Done</th>
+                <th className="w-16 px-2.5 py-2.5 font-normal">ID</th>
+                <th className="px-3 py-2.5 font-normal">Problem</th>
+                <th className="hidden px-3 py-2.5 font-normal md:table-cell">Pattern</th>
+                <th className="w-24 px-3 py-2.5 font-normal">Difficulty</th>
+                <th className="w-24 px-3 py-2.5 font-normal">Best Time</th>
+                <th className="hidden w-20 px-3 py-2.5 text-right font-normal sm:table-cell">XP</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {filteredProblems.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">
+                    No problems match the current filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredProblems.map((p) => {
+                  const solved = solvedSet.has(p.id);
+                  const bestSec = progress.bestTimes?.[p.id];
+                  return (
+                    <tr
+                      key={p.id}
+                      onClick={() => openLevel(p)}
+                      className="group transition-colors hover:bg-accent/55 cursor-pointer"
+                    >
+                      <td className="px-3.5 py-3">
+                        {solved ? (
+                          <Check className="h-4 w-4 text-[#22C55E]" strokeWidth={2.2} />
+                        ) : (
+                          <Circle className="h-3.5 w-3.5 text-muted-foreground/45" strokeWidth={1.5} />
+                        )}
+                      </td>
+                      <td className="px-2.5 py-3 font-mono text-[11px] tabular-nums text-muted-foreground">
+                        {p.leetcodeNum ? `#${p.leetcodeNum}` : `AI-${String(p.level).padStart(2, '0')}`}
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="font-medium text-[13.5px] text-foreground group-hover:text-cobalt">
+                          {p.title}
+                        </div>
+                        <div className="mt-0.5 line-clamp-1 text-[11.5px] text-muted-foreground">
+                          <RichMathText text={p.summary} inline />
+                        </div>
+                      </td>
+                      <td className="hidden px-3 py-3 md:table-cell">
+                        <span className="label-chip">{p.pattern || 'Core'}</span>
+                      </td>
+                      <td className="px-3 py-3">
+                        <span
+                          className={`inline-block rounded-[2px] border px-2 py-0.5 font-mono text-[10.5px] ${difficultyChipClass(
+                            p.difficulty
+                          )}`}
+                        >
+                          {p.difficulty}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 font-mono text-[11.5px] tabular-nums text-muted-foreground">
+                        {typeof bestSec === 'number' ? (
+                          <span className="inline-flex items-center gap-1 text-foreground">
+                            <Timer className="h-3 w-3 text-cobalt" />
+                            {formatClock(bestSec)}
+                          </span>
+                        ) : (
+                          '--'
+                        )}
+                      </td>
+                      <td className="hidden px-3 py-3 text-right font-mono text-[11px] tabular-nums text-muted-foreground sm:table-cell">
+                        +{p.xp}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Clean Source Attribution Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-border bg-card px-4 py-2.5 font-mono text-[11px] text-muted-foreground">
+          <span>
+            DSA pattern taxonomy &amp; 26 canonical interview problems adapted from{' '}
+            <strong className="font-medium text-foreground">ashishps1/awesome-leetcode-resources</strong> (GPL-3.0)
+          </span>
+          <a
+            href="https://github.com/ashishps1/awesome-leetcode-resources"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => playClick()}
+            className="inline-flex items-center gap-1 text-cobalt hover:underline"
+          >
+            awesome-leetcode-resources
+            <ExternalLink className="h-3 w-3" />
+          </a>
         </div>
       </div>
     );

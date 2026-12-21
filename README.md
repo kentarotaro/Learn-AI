@@ -14,7 +14,7 @@ Designed as a zero-friction localhost application (`npm start`) backed by your l
 - **Run-Sheet Hero & Active Checkpoint**: Resumes your last active module at the exact scroll percentage and quiz draft stored in `progress.json` and `LEARNING.md`.
 - **Real Telemetry (No Mock Metrics)**: Tracks completed modules across 20 phases, placement baseline scores by domain, practice bank counts, and Quest Arena XP.
 - **Dual Theme System**: Crisp white light mode (`#F8F9FB` / `#FFFFFF`) and neutral obsidian dark mode (`#09090B` / `#111113`) calibrated to a shared 7-hue semantic flowchart palette.
-- **Global Search (`Ctrl+K`)**: Instant full-text navigation across all curriculum phases, lessons, projects, labs, manuals, and certifications.
+- **Global Search (`Ctrl+K`) & Study Timer**: Instant full-text navigation across all curriculum files plus a top-bar **Pomodoro & Free Stopwatch Widget** (`25m` / `45m` Focus, `5m` / `15m` Break, free count-up timer, daily focus counter).
 
 ### 2. Interactive Curriculum Roadmap & 20-Phase Index
 - **Vertical-Spine Learning Roadmap**: Interactive `roadmap.sh`-style phase progression with curved dotted branches, completion status orbs, stage filters, and direct lesson links.
@@ -31,10 +31,11 @@ Designed as a zero-friction localhost application (`npm start`) backed by your l
 
 ![Lesson Reader and Unified PaperDiagram](docs/screenshots/04-lesson-paper-diagram.png)
 
-### 4. Python Playground & AI Engineering Quest Arena
+### 4. Python Playground, AI Quest Arena & LeetCode Problem Set (42 Problems)
 - **AI Engineering Quest (4 Worlds, 16 Levels)**: Gamified LeetCode Quest-style winding S-curve adventure map spanning *Math & Tensor Shoal*, *Neural Core Valley*, *Transformer Peaks*, and *RAG & Agent Summit*, complete with unlockable `+50 XP` treasure chests and milestone progress orbs.
-- **Local `.venv` Auto-Grader & Progressive Mentor Hints**: Write pure Python/NumPy kernels (Dot Product & Cosine Similarity, Matrix Multiplication, Stable Softmax, Reverse-Mode Autodiff, RMSNorm, BPE Merge, Scaled Dot-Product Attention, RoPE, Hybrid RAG, RRF, MCP Validator, Macro-F1) graded against sample and hidden test cases using your local Python runtime.
-- **Free Files & Scratch IDE**: Full CodeMirror 6 workspace bound to `playground/` with file tree management, `stdin` support, Windows-safe process termination (`Stop`), and automatic headless `matplotlib` PNG capture (`MPLBACKEND=Agg`).
+- **Full LeetCode-Style Problem Set (42 Problems)**: Combines all 16 AI Engineering kernels with **26 canonical DSA pattern problems** (Two Pointers, Sliding Window, Prefix Sum, Hashing, Monotonic Stack/Deque, Binary Search, Heap/Top K, Intervals, Backtracking, Graphs/DFS/Topological Sort, Dijkstra, DP, Greedy, Bit Manipulation) adapted from [`ashishps1/awesome-leetcode-resources`](https://github.com/ashishps1/awesome-leetcode-resources), filterable by track, difficulty, pattern, and status, plus a **Pick Random** button.
+- **Per-Problem Live Solve Timer & Personal Best Records**: Automatically times every coding attempt, freezes on Accepted Submit, and records your fastest solve time (`bestTimes`) locally in `progress.json`.
+- **Local `.venv` Auto-Grader & Free Files IDE**: Sample + hidden test-case grading with progressive Mentor Hints, plus a full CodeMirror 6 scratch workspace (`playground/`) with `stdin` support, Windows-safe `Stop`, and headless `matplotlib` PNG capture (`MPLBACKEND=Agg`).
 
 ![AI Engineering Quest Adventure Map](docs/screenshots/05-quest-adventure-map.png)
 
@@ -157,4 +158,5 @@ This workspace is intentionally **local-first**:
 - **Curriculum Content**: [AI Engineering from Scratch](https://github.com/rohitg00/ai-engineering-from-scratch) by Rohit Ghumare (cloned locally into `curriculum/`).
 - **External Architecture Figures**: Open-access diagrams from Wikimedia Commons and *Dive into Deep Learning* (Zhang, Lipton, Li & Smola), licensed under CC BY-SA 4.0 / CC BY 4.0 / MIT / CC0 — each figure carries inline attribution, license metadata, and source links.
 - **Official Provider Marks**: AWS, Google Cloud, Anthropic / Claude, Model Context Protocol, Linux Foundation, PyTorch, Hugging Face, Docker, and Kubernetes marks belong to their respective owners and link directly to official documentation and exam guides.
+- **DSA Problem Patterns**: Problem pattern taxonomy and 26 canonical interview problems adapted from [awesome-leetcode-resources](https://github.com/ashishps1/awesome-leetcode-resources) by Ashish Pratap Singh (GPL-3.0).
 - **UI Sound Effects**: Curated open-licensed audio from Qvantor (CC0, Freesound Pack 46659) and Mixkit (Mixkit Sound Effects Free License). Full per-file attribution is listed in [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md).

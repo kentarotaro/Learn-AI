@@ -109,6 +109,7 @@ export interface QuestProgressState {
   xp: number;
   levelCode: Record<string, string>;
   openedChests?: string[];
+  bestTimes?: Record<string, number>;
 }
 
 export interface ProgressState {

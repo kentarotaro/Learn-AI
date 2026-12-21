@@ -150,12 +150,18 @@ test('API middleware serves catalog, state, lesson module with quiz & code, and 
     assert.match(fpJson.papers[0].bibtex, /@article\{/);
     assert.match(fpJson.papers[0].apa, /arXiv:/);
 
-    // Quest Arena API: 4 worlds, 16 levels, local .venv Python test-case grader + XP unlock
+    // Quest Arena API: 4 worlds, 16 AI quest levels + 26 DSA pattern problems (42 total), local .venv grader + best time
     const qCatRes = await fetch(`${base}/api/quests`);
     assert.equal(qCatRes.status, 200);
-    const qCat = (await qCatRes.json()) as { worlds: unknown[]; levels: Array<{ id: string }> };
+    const qCat = (await qCatRes.json()) as {
+      worlds: unknown[];
+      levels: Array<{ id: string }>;
+      problems: Array<{ id: string; track?: string }>;
+    };
     assert.equal(qCat.worlds.length, 4);
     assert.equal(qCat.levels.length, 16);
+    assert.equal(qCat.problems.length, 42);
+    assert.equal(qCat.problems.filter((p) => p.track === 'dsa-pattern').length, 26);
 
     const qFailRes = await fetch(`${base}/api/quests/grade`, {
       method: 'POST',
@@ -172,6 +178,7 @@ test('API middleware serves catalog, state, lesson module with quiz & code, and 
       body: JSON.stringify({
         levelId: 'lv-01-dot-cosine',
         mode: 'submit',
+        elapsedSec: 37,
         code: [
           'import math',
           'def dot_and_cosine(a, b):',
@@ -188,12 +195,44 @@ test('API middleware serves catalog, state, lesson module with quiz & code, and 
       totalCount: number;
       xpAwarded: number;
       newlyCleared: boolean;
+      bestTimeSec?: number;
     };
     assert.equal(qPass.allPassed, true);
     assert.equal(qPass.passedCount, 4);
     assert.equal(qPass.totalCount, 4);
     assert.equal(qPass.newlyCleared, true);
     assert.equal(qPass.xpAwarded, 100);
+    assert.equal(qPass.bestTimeSec, 37);
+
+    // Grade a DSA Pattern problem from awesome-leetcode-resources bank with solve timer
+    const dsaPassRes = await fetch(`${base}/api/quests/grade`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        levelId: 'dsa-01-two-sum',
+        mode: 'submit',
+        elapsedSec: 28,
+        code: [
+          'def two_sum(nums, target):',
+          '    seen = {}',
+          '    for j, x in enumerate(nums):',
+          '        if target - x in seen:',
+          '            return [seen[target - x], j]',
+          '        seen[x] = j',
+          '    return []',
+        ].join('\n'),
+      }),
+    });
+    const dsaPass = (await dsaPassRes.json()) as {
+      allPassed: boolean;
+      passedCount: number;
+      bestTimeSec?: number;
+      isNewBest?: boolean;
+    };
+    assert.equal(dsaPass.allPassed, true);
+    assert.equal(dsaPass.passedCount, 3);
+    assert.equal(dsaPass.bestTimeSec, 28);
+    assert.equal(dsaPass.isNewBest, true);
 
     // Playground API: env, file CRUD + traversal guard, run print, traceback, matplotlib plot capture, stop infinite loop
     const envRes = await fetch(`${base}/api/playground/env`);
