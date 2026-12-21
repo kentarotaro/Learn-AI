@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { RichMathText } from './RichMathText.tsx';
 import { playCheckpoint, playClick } from '@/lib/soundEffects';
 import type { ExternalVisualRef } from '@/lib/externalVisuals';
 
@@ -111,7 +112,9 @@ export function VisualLightboxModal({
         </div>
 
         <div className="space-y-3 border-t border-border bg-card px-5 py-4 text-xs">
-          <p className="text-[13px] leading-relaxed text-foreground/90">{figure.caption}</p>
+          <div className="text-[13px] leading-relaxed text-foreground/90">
+            <RichMathText text={figure.caption} inline />
+          </div>
 
           {figure.citationText && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-border bg-muted/40 px-3 py-2 font-mono text-[11px] text-muted-foreground">
@@ -323,9 +326,9 @@ export function ExternalVisualGallery({
 
                   <div>
                     <h4 className="text-[13.5px] font-medium leading-snug text-foreground">{v.title}</h4>
-                    <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">
-                      {v.caption}
-                    </p>
+                    <div className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">
+                      <RichMathText text={v.caption} inline />
+                    </div>
                   </div>
                 </div>
 

@@ -22,6 +22,7 @@ import { MarkdownRenderer, extractHeadings } from './MarkdownRenderer.tsx';
 import { PaperDiagram } from './PaperDiagram.tsx';
 import { LessonPapersPanel } from './PapersView.tsx';
 import { ExternalVisualGallery } from './ExternalVisualGallery.tsx';
+import { RichMathText } from './RichMathText.tsx';
 import { getBlueprintForModule } from '@/lib/paperDiagrams';
 import { getExternalVisualsForLesson } from '@/lib/externalVisuals';
 import { playCheckpoint, playClick, playComplete, playSuccess, playToggle } from '@/lib/soundEffects';
@@ -670,7 +671,7 @@ export function LessonReaderView({
                       <span className="mr-2 font-mono text-xs text-muted-foreground">
                         {String(qIdx + 1).padStart(2, '0')}
                       </span>
-                      {q.question}
+                      <RichMathText text={q.question} inline />
                     </p>
                     <div className="mt-3 grid gap-2">
                       {q.options.map((optText, oIdx) => {
@@ -709,15 +710,17 @@ export function LessonReaderView({
                             <span className="font-mono text-xs text-muted-foreground">
                               {String.fromCharCode(65 + oIdx)}
                             </span>
-                            <span>{optText}</span>
+                            <span>
+                              <RichMathText text={optText} inline />
+                            </span>
                           </button>
                         );
                       })}
                     </div>
                     {quizSubmitted && q.explanation && (
-                      <p className="mt-3 border-l-2 border-cobalt pl-3 text-xs leading-relaxed text-muted-foreground">
-                        {q.explanation}
-                      </p>
+                      <div className="mt-3 border-l-2 border-cobalt pl-3 text-xs leading-relaxed text-muted-foreground">
+                        <RichMathText text={q.explanation} inline />
+                      </div>
                     )}
                   </div>
                 );

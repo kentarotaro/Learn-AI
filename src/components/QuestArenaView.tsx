@@ -24,6 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { RichMathText } from './RichMathText.tsx';
 import { playCheckpoint, playClick, playComplete, playError, playSuccess } from '@/lib/soundEffects';
 
 interface QuestWorldItem {
@@ -605,10 +606,12 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
           <Card className="flex flex-col">
             <CardHeader className="border-b border-border pb-3">
               <CardTitle className="text-sm">Problem specification</CardTitle>
-              <CardDescription>{activeLevel.summary}</CardDescription>
+              <CardDescription>
+                <RichMathText text={activeLevel.summary} inline />
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5 pt-4 text-[13.5px] leading-relaxed">
-              <p className="whitespace-pre-line text-foreground/90">{activeLevel.prompt}</p>
+              <RichMathText text={activeLevel.prompt} className="text-foreground/90" />
 
               <div className="space-y-2.5">
                 <div className="font-mono text-[11px] font-medium text-muted-foreground">Examples</div>
@@ -622,7 +625,11 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                       <span className="text-muted-foreground">Output: </span>
                       <span className="text-cobalt">{ex.output}</span>
                     </div>
-                    {ex.note && <div className="text-[11px] text-muted-foreground">Note: {ex.note}</div>}
+                    {ex.note && (
+                      <div className="font-sans text-[11.5px] text-muted-foreground">
+                        Note: <RichMathText text={ex.note} inline />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -631,7 +638,9 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                 <div className="font-mono text-[11px] font-medium text-muted-foreground">Constraints</div>
                 <ul className="ml-4 list-disc space-y-1 text-xs text-muted-foreground">
                   {activeLevel.constraints.map((c, idx) => (
-                    <li key={idx}>{c}</li>
+                    <li key={idx}>
+                      <RichMathText text={c} inline />
+                    </li>
                   ))}
                 </ul>
               </div>
@@ -662,7 +671,7 @@ export function QuestArenaView({ isDark }: { isDark: boolean }) {
                     {activeLevel.hints.slice(0, hintsShown).map((h, i) => (
                       <div key={i} className="rounded-[3px] border-l-2 border-cobalt bg-muted/40 px-3 py-2 text-xs text-foreground/90">
                         <span className="mr-1.5 font-mono text-[10.5px] text-cobalt">Hint {i + 1}:</span>
-                        {h}
+                        <RichMathText text={h} inline />
                       </div>
                     ))}
                   </div>

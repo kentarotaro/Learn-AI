@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { RichMathText } from './RichMathText.tsx';
 import {
   CYL_RY,
   DOC_WAVE,
@@ -839,7 +840,9 @@ export const PaperDiagram = React.memo(function PaperDiagram({
               )}
             </div>
 
-            <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{inspectedNode.detail.intuition}</p>
+            <div className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+              <RichMathText text={inspectedNode.detail.intuition} inline />
+            </div>
 
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px]">
               {inspectedNode.detail.io && (
@@ -880,7 +883,9 @@ export const PaperDiagram = React.memo(function PaperDiagram({
                 Clear highlight
               </button>
             </div>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{activeStep.description}</p>
+            <div className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+              <RichMathText text={activeStep.description} inline />
+            </div>
             {activeStep.formula && (
               <div className="mt-2 inline-block rounded-[3px] border border-border bg-card px-2.5 py-1">
                 <KatexFormula formula={activeStep.formula} />

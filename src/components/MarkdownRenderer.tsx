@@ -9,6 +9,7 @@ import { Highlight, themes } from 'prism-react-renderer';
 import mermaid from 'mermaid';
 import { Check, Copy, Play } from 'lucide-react';
 import { PaperDiagram } from './PaperDiagram.tsx';
+import { MathBlock, normalizeMathDelimiters } from './RichMathText.tsx';
 import { compileMermaidToPaperSpec } from '@/lib/paperDiagrams';
 import { playClick } from '@/lib/soundEffects';
 
@@ -331,11 +332,13 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
       })
       .join('');
 
+  const normalizedContent = useMemo(() => normalizeMathDelimiters(content), [content]);
+
   return (
     <div className="markdown-body text-[15px] leading-[1.68] text-foreground/90">
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeRaw, rehypeKatex]}
+        rehypePlugins={[rehypeRaw, [rehypeKatex, { throwOnError: false, strict: 'ignore' }]]}
         components={{
           h1: ({ children }) => (
             <h1 className="mb-5 text-[28px] font-medium leading-[1.12] tracking-[-0.025em] text-foreground sm:text-[32px]">
@@ -453,6 +456,9 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
             }
 
             const lang = (match?.[1] || '').toLowerCase();
+            if (lang === 'math' || lang === 'latex' || lang === 'tex') {
+              return <MathBlock latex={rawText} />;
+            }
             if (lang === 'mermaid') {
               return <MermaidBlock chart={rawText} isDark={isDark} />;
             }
@@ -470,7 +476,7 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
           pre: ({ children }) => <>{children}</>,
         }}
       >
-        {content}
+        {normalizedContent}
       </ReactMarkdown>
     </div>
   );

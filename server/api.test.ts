@@ -14,6 +14,7 @@ import {
   getResourceProviderBadge,
 } from '../src/lib/externalVisuals.ts';
 import { SOUND_MANIFEST } from '../src/lib/soundEffects.ts';
+import { QUEST_LEVELS } from './questsEngine.ts';
 import {
   DASHBOARD_DIAGRAM,
   BLUEPRINTS,
@@ -468,4 +469,10 @@ test('parseArxivNewHtml parses live arXiv cs.AI DOM structure and generates BibT
     assert.ok(fs.existsSync(filePath), `Missing audio asset for "${id}": ${filePath}`);
     assert.ok(fs.statSync(filePath).size > 1024, `Audio asset "${id}" is unexpectedly tiny`);
   }
+
+  // Quest level specs use real LaTeX math (no raw ASCII backtick pseudo-equations like `dot = sum(a_i * b_i)`)
+  const lv1 = QUEST_LEVELS.find((l) => l.id === 'lv-01-dot-cosine');
+  assert.ok(lv1 && lv1.prompt.includes('$$') && lv1.prompt.includes('\\sum') && !lv1.prompt.includes('sum(a_i * b_i)'));
+  const lv10 = QUEST_LEVELS.find((l) => l.id === 'lv-10-scaled-attention');
+  assert.ok(lv10 && lv10.prompt.includes('\\operatorname{Attn}') && lv10.prompt.includes('\\sqrt{d}'));
 });

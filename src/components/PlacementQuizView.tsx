@@ -13,6 +13,7 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart';
 import type { CatalogData, PlacementData } from '@/types';
+import { RichMathText } from './RichMathText.tsx';
 import { playClick, playComplete, playError } from '@/lib/soundEffects';
 
 interface QuizRound {
@@ -205,7 +206,7 @@ export function PlacementQuizView({
                   <div className="flex items-start justify-between gap-3">
                     <div className="text-sm font-medium text-foreground">
                       <span className="mr-2 font-mono text-xs text-muted-foreground">{d.id}</span>
-                      {qObj?.prompt || d.id}
+                      <RichMathText text={qObj?.prompt || d.id} inline />
                     </div>
                     <span className="label-chip">
                       {d.isCorrect ? (
@@ -225,7 +226,9 @@ export function PlacementQuizView({
                     <span>selected: {d.selected}</span>
                     <span className="text-foreground">answer: {d.correct}</span>
                   </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{d.explanation}</p>
+                  <div className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
+                    <RichMathText text={d.explanation} inline />
+                  </div>
                 </div>
               );
             })}
@@ -300,7 +303,7 @@ export function PlacementQuizView({
               <div key={q.id} className="space-y-3">
                 <p className="text-[14.5px] font-medium leading-relaxed text-foreground">
                   <span className="mr-2 font-mono text-xs text-cobalt">{q.id}</span>
-                  {q.prompt}
+                  <RichMathText text={q.prompt} inline />
                 </p>
                 <div className="grid gap-2">
                   {q.options.map((opt) => {
@@ -328,7 +331,9 @@ export function PlacementQuizView({
                         >
                           {opt.letter}
                         </span>
-                        <span>{opt.text}</span>
+                        <span>
+                          <RichMathText text={opt.text} inline />
+                        </span>
                       </button>
                     );
                   })}

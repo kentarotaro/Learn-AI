@@ -118,7 +118,7 @@ export const EXTERNAL_ARCHITECTURE_VISUALS: ExternalVisualRef[] = [
     id: 'transformer-multihead-attention',
     title: 'Multi-Head Scaled Dot-Product Attention Module',
     caption:
-      'Parallel Q, K, V linear projections split across h heads, scaled dot-product attention with masking, concatenation, and output projection W_O.',
+      'Parallel $Q, K, V$ linear projections split across $h$ heads, scaled dot-product attention with masking, concatenation, and output projection $W_O$.',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/15/Transformer_architecture_-_Multiheaded_Attention_module.png',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Transformer_architecture_-_Multiheaded_Attention_module.png',
     paperTitle: 'Attention Is All You Need',
@@ -136,7 +136,7 @@ export const EXTERNAL_ARCHITECTURE_VISUALS: ExternalVisualRef[] = [
     id: 'resnet-residual-block',
     title: 'ResNet Residual Block (Identity vs 1×1 Projection Shortcut)',
     caption:
-      'Residual learning block computing H(x) = F(x) + x so gradients flow cleanly across hundreds of layers without vanishing.',
+      'Residual learning block computing $H(x) = F(x) + x$ so gradients flow cleanly across hundreds of layers without vanishing.',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b3/ResNet_block.svg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:ResNet_block.svg',
     paperTitle: 'Deep Residual Learning for Image Recognition',
@@ -207,7 +207,7 @@ export const EXTERNAL_ARCHITECTURE_VISUALS: ExternalVisualRef[] = [
     id: 'lstm-gated-cell',
     title: 'Long Short-Term Memory (LSTM) Gated Recurrent Cell',
     caption:
-      'Forget, input, and output sigmoid/tanh gates regulating long-range memory flow along the recurrent cell state c_t.',
+      'Forget, input, and output sigmoid/tanh gates regulating long-range memory flow along the recurrent cell state $c_t$.',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/63/Long_Short-Term_Memory.svg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Long_Short-Term_Memory.svg',
     paperTitle: 'Long Short-Term Memory',
@@ -278,7 +278,7 @@ export const EXTERNAL_ARCHITECTURE_VISUALS: ExternalVisualRef[] = [
     id: 'lora-low-rank-adaptation',
     title: 'LoRA: Low-Rank Adaptation Adapter Architecture',
     caption:
-      'Keeps pretrained weight matrix W frozen while injecting trainable low-rank update matrices A and B (rank r << d) merged cleanly at inference.',
+      'Keeps pretrained weight matrix $W$ frozen while injecting trainable low-rank update matrices $A$ and $B$ ($r \\ll d$) merged cleanly at inference.',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/2/2f/LoRA.svg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:LoRA.svg',
     paperTitle: 'LoRA: Low-Rank Adaptation of Large Language Models',
@@ -296,7 +296,7 @@ export const EXTERNAL_ARCHITECTURE_VISUALS: ExternalVisualRef[] = [
     id: 'rl-mdp-loop',
     title: 'Reinforcement Learning Agent–Environment Loop',
     caption:
-      'Classic Markov Decision Process cycle where an agent executes action A_t in an environment and receives next state S_{t+1} and scalar reward R_{t+1}.',
+      'Classic Markov Decision Process cycle where an agent executes action $A_t$ in an environment and receives next state $S_{t+1}$ and scalar reward $R_{t+1}$.',
     imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1b/Reinforcement_learning_diagram.svg',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Reinforcement_learning_diagram.svg',
     paperTitle: 'Reinforcement Learning: An Introduction (2nd ed.)',

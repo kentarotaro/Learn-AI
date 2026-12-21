@@ -117,19 +117,19 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 100,
     phaseNumber: 1,
     lessonLink: '/curriculum/phases/01-math-foundations/01-linear-algebra-intuition',
-    summary: 'Compute alignment between two embedding vectors from scratch.',
+    summary: 'Compute alignment between two embedding vectors $\\mathbf{a}, \\mathbf{b} \\in \\mathbb{R}^d$ from scratch.',
     prompt:
-      'Implement `dot_and_cosine(a, b)` that takes two equal-length lists of floats and returns a tuple `(dot, cosine)` where `dot = sum(a_i * b_i)` and `cosine = dot / (||a|| * ||b||)`. If either vector has zero norm, return `0.0` for `cosine`.',
-    constraints: ['1 <= len(a) == len(b) <= 4096', 'Avoid external ML libraries; standard math or numpy is fine.', 'Floating-point tolerance: 1e-4'],
+      'Implement `dot_and_cosine(a, b)` that takes two equal-length lists of floats $\\mathbf{a}, \\mathbf{b} \\in \\mathbb{R}^d$ and returns a tuple `(dot, cosine)`:\n$$\\mathbf{a} \\cdot \\mathbf{b} = \\sum_{i=1}^{d} a_i b_i, \\qquad \\cos(\\theta) = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\|\\mathbf{a}\\|_2 \\, \\|\\mathbf{b}\\|_2}$$\nIf either vector has zero norm ($\\|\\mathbf{a}\\|_2 = 0$ or $\\|\\mathbf{b}\\|_2 = 0$), return `0.0` for `cosine`.',
+    constraints: ['$1 \\le \\operatorname{len}(a) = \\operatorname{len}(b) \\le 4096$', 'Avoid external ML libraries; standard `math` or `numpy` is fine.', 'Floating-point tolerance: $10^{-4}$.'],
     functionName: 'dot_and_cosine',
     starterCode: `import math\n\ndef dot_and_cosine(a: list[float], b: list[float]) -> tuple[float, float]:\n    """Return (dot_product, cosine_similarity) for two equal-length vectors."""\n    # TODO: compute dot product and L2 norms\n    pass\n`,
     hints: [
-      'Dot product sums element-wise products: sum(x * y for x, y in zip(a, b)).',
-      'L2 norm is math.sqrt(sum(x * x for x in a)). Check for zero denominator before dividing.',
+      'Dot product sums element-wise products: $\\sum_i a_i b_i$, e.g. `sum(x * y for x, y in zip(a, b))`.',
+      'The $L_2$ norm is $\\|\\mathbf{a}\\|_2 = \\sqrt{\\sum_i a_i^2}$. Check for a zero denominator before dividing.',
     ],
     examples: [
-      { input: 'a = [1, 0], b = [1, 0]', output: '(1.0, 1.0)', note: 'Identical direction -> cosine = 1.0' },
-      { input: 'a = [1, 0], b = [0, 2]', output: '(0.0, 0.0)', note: 'Orthogonal vectors -> dot = 0, cosine = 0' },
+      { input: 'a = [1, 0], b = [1, 0]', output: '(1.0, 1.0)', note: 'Identical direction $\\Rightarrow \\cos(\\theta) = 1.0$' },
+      { input: 'a = [1, 0], b = [0, 2]', output: '(0.0, 0.0)', note: 'Orthogonal vectors $\\Rightarrow \\mathbf{a}\\cdot\\mathbf{b} = 0,\\; \\cos(\\theta) = 0$' },
     ],
     testCases: [
       { name: 'Parallel unit vectors', inputPreview: 'a=[1, 0], b=[1, 0]', argsExpr: '([1.0, 0.0], [1.0, 0.0])', expectedExpr: '[1.0, 1.0]' },
@@ -147,15 +147,15 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 120,
     phaseNumber: 1,
     lessonLink: '/curriculum/phases/01-math-foundations/02-vectors-matrices-operations',
-    summary: 'Multiply two 2D matrices A (m×k) and B (k×n) without calling @ or np.matmul.',
+    summary: 'Multiply two 2D matrices $A \\in \\mathbb{R}^{m \\times k}$ and $B \\in \\mathbb{R}^{k \\times n}$ without calling `@` or `np.matmul`.',
     prompt:
-      'Implement `matmul(A, B)` for 2D lists of floats `A` of shape `(m, k)` and `B` of shape `(k, n)`. Return the resulting `(m, n)` matrix as a list of lists of floats.',
-    constraints: ['1 <= m, k, n <= 64', 'Inner dimensions always match: len(A[0]) == len(B).', 'Return nested Python lists of floats.'],
+      'Implement `matmul(A, B)` for 2D lists of floats $A \\in \\mathbb{R}^{m \\times k}$ and $B \\in \\mathbb{R}^{k \\times n}$. Return the product $C = AB \\in \\mathbb{R}^{m \\times n}$ where:\n$$C_{ij} = \\sum_{p=1}^{k} A_{ip} B_{pj}$$',
+    constraints: ['$1 \\le m, k, n \\le 64$', 'Inner dimensions always match: `len(A[0]) == len(B)`.', 'Return nested Python lists of floats.'],
     functionName: 'matmul',
     starterCode: `def matmul(A: list[list[float]], B: list[list[float]]) -> list[list[float]]:\n    """Multiply matrix A (m x k) by B (k x n) and return (m x n) list of lists."""\n    # TODO: write the triple-loop or row-column dot product\n    pass\n`,
     hints: [
-      'Output element C[i][j] is the dot product of row i of A and column j of B.',
-      'Pre-allocate C = [[0.0] * n for _ in range(m)] where m = len(A), k = len(B), n = len(B[0]).',
+      'Output element $C_{ij}$ is the dot product of row $i$ of $A$ and column $j$ of $B$.',
+      'Pre-allocate `C = [[0.0] * n for _ in range(m)]` where $m = \\operatorname{len}(A)$, $k = \\operatorname{len}(B)$, and $n = \\operatorname{len}(B[0])$.',
     ],
     examples: [
       { input: 'A = [[1, 2], [3, 4]], B = [[5, 6], [7, 8]]', output: '[[19.0, 22.0], [43.0, 50.0]]' },
@@ -177,16 +177,16 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/02-ml-fundamentals/01-what-is-machine-learning',
     summary: 'Zero-mean, unit-variance feature scaling with constant-column protection.',
     prompt:
-      'Implement `standardize(X)` where `X` is a 2D matrix `(n_samples, n_features)`. Standardize each column `j` using population mean `μ_j` and population std `σ_j`. If `σ_j == 0` (constant feature), set all values in that column to `0.0`.',
-    constraints: ['n_samples >= 1, n_features >= 1', 'Use population std: sqrt(mean((x - μ)^2)).', 'Do not mutate input X in place.'],
+      'Implement `standardize(X)` for a 2D matrix $X \\in \\mathbb{R}^{N \\times D}$. Standardize each feature column $j$ using its population mean $\\mu_j$ and population standard deviation $\\sigma_j$:\n$$z_{ij} = \\frac{x_{ij} - \\mu_j}{\\sigma_j}, \\qquad \\sigma_j = \\sqrt{\\frac{1}{N} \\sum_{i=1}^{N} (x_{ij} - \\mu_j)^2}$$\nIf $\\sigma_j = 0$ (constant column), set all values in column $j$ to `0.0`.',
+    constraints: ['$N \\ge 1,\\; D \\ge 1$', 'Use population standard deviation $\\sigma_j = \\sqrt{\\frac{1}{N}\\sum_i (x_{ij} - \\mu_j)^2}$.', 'Do not mutate input `X` in place.'],
     functionName: 'standardize',
     starterCode: `import math\n\ndef standardize(X: list[list[float]]) -> list[list[float]]:\n    """Standardize each feature column to mean 0, std 1 (0.0 if constant column)."""\n    # TODO: compute per-column mean and population std\n    pass\n`,
     hints: [
-      'Iterate per column j in range(len(X[0])) to gather column values col = [row[j] for row in X].',
-      'Watch out for σ == 0.0 so you never divide by zero on constant features.',
+      'Iterate per column `j` in `range(len(X[0]))` to collect `col = [row[j] for row in X]`.',
+      'Guard against $\\sigma_j = 0$ so you never divide by zero on constant features.',
     ],
     examples: [
-      { input: 'X = [[1, 5], [3, 5]]', output: '[[-1.0, 0.0], [1.0, 0.0]]', note: 'Column 1 is constant -> 0.0' },
+      { input: 'X = [[1, 5], [3, 5]]', output: '[[-1.0, 0.0], [1.0, 0.0]]', note: 'Column $1$ is constant ($\\sigma_1 = 0$) $\\Rightarrow 0.0$' },
     ],
     testCases: [
       { name: 'Simple + constant column', inputPreview: '[[1, 5], [3, 5]]', argsExpr: '([[1.0, 5.0], [3.0, 5.0]],)', expectedExpr: '[[-1.0, 0.0], [1.0, 0.0]]' },
@@ -205,13 +205,13 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/01-math-foundations/06-probability-and-distributions',
     summary: 'Convert raw logits to probabilities without float64 overflow on extreme logits.',
     prompt:
-      'Implement `stable_softmax(logits)` that turns a list of logits into a probability distribution summing to `1.0`. Must NOT overflow even when logits are `[1000.0, 1001.0, 1002.0]` or `[-1000.0, -999.0]`.',
-    constraints: ['1 <= len(logits) <= 10000', 'Output probabilities must sum to 1.0 within 1e-5.', 'Must handle large positive/negative logits cleanly.'],
+      'Implement `stable_softmax(logits)` to convert logits $\\mathbf{z} \\in \\mathbb{R}^K$ into a probability distribution summing to $1$:\n$$\\operatorname{softmax}(\\mathbf{z})_i = \\frac{e^{z_i - m}}{\\sum_{j=1}^{K} e^{z_j - m}}, \\qquad m = \\max_j z_j$$\nMust not overflow even when `logits` is `[1000.0, 1001.0, 1002.0]` or `[-1000.0, -999.0]`.',
+    constraints: ['$1 \\le K \\le 10000$', 'Output probabilities must sum to $1.0$ within $10^{-5}$.', 'Must handle large positive and negative logits without overflow or underflow.'],
     functionName: 'stable_softmax',
     starterCode: `import math\n\ndef stable_softmax(logits: list[float]) -> list[float]:\n    """Return numerically stable softmax probabilities for a 1D list of logits."""\n    # TODO: shift logits by max(logits) before calling math.exp\n    pass\n`,
     hints: [
-      'Subtracting m = max(logits) from every logit leaves softmax mathematically identical: exp(z_i - m) / sum(exp(z_j - m)).',
-      'Because z_i - m <= 0, exp(z_i - m) is always in (0, 1] and can never overflow.',
+      'Subtracting $m = \\max_j z_j$ leaves softmax mathematically identical: $\\frac{e^{z_i - m}}{\\sum_j e^{z_j - m}}$.',
+      'Because $z_i - m \\le 0$, every term $e^{z_i - m} \\in (0, 1]$ can never overflow `float64`.',
     ],
     examples: [
       { input: 'logits = [1.0, 1.0]', output: '[0.5, 0.5]' },
@@ -236,18 +236,18 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/01-math-foundations/05-chain-rule-and-automatic-differentiation',
     summary: 'Compute forward loss and exact analytical gradients via the chain rule.',
     prompt:
-      'Given scalar inputs `x, w, b, y`, consider a single ReLU neuron with squared error loss:\n`z = w * x + b`, `a = max(0.0, z)`, `L = (a - y) ** 2`.\nImplement `neuron_grad(x, w, b, y)` returning `(L, dL_dw, dL_db)`. (At `z <= 0`, treat ReLU derivative as `0.0`.)',
-    constraints: ['All inputs are floats.', 'Return a 3-tuple of floats: (loss, dL_dw, dL_db).'],
+      'Given scalar inputs $x, w, b, y \\in \\mathbb{R}$, consider a single ReLU neuron with squared error loss:\n$$z = w x + b, \\qquad a = \\max(0, z), \\qquad \\mathcal{L} = (a - y)^2$$\nImplement `neuron_grad(x, w, b, y)` returning $(\\mathcal{L}, \\frac{\\partial \\mathcal{L}}{\\partial w}, \\frac{\\partial \\mathcal{L}}{\\partial b})$. For $z \\le 0$, treat $\\frac{\\partial a}{\\partial z} = 0$.',
+    constraints: ['All inputs are floats.', 'Return a 3-tuple of floats: $(\\mathcal{L}, \\frac{\\partial \\mathcal{L}}{\\partial w}, \\frac{\\partial \\mathcal{L}}{\\partial b})$.'],
     functionName: 'neuron_grad',
     starterCode: `def neuron_grad(x: float, w: float, b: float, y: float) -> tuple[float, float, float]:\n    """Forward pass and backward gradients (L, dL/dw, dL/db) for L = (ReLU(wx+b) - y)^2."""\n    # TODO: forward pass -> local derivatives -> chain rule backward pass\n    pass\n`,
     hints: [
-      'Upstream gradient from L = (a - y)^2 is dL/da = 2 * (a - y).',
-      'Through ReLU: da/dz = 1.0 if z > 0 else 0.0. Then dL/dz = dL/da * da/dz.',
-      'Finally, dL/dw = dL/dz * x and dL/db = dL/dz * 1.',
+      'Upstream gradient from $\\mathcal{L} = (a - y)^2$ is $\\frac{\\partial \\mathcal{L}}{\\partial a} = 2(a - y)$.',
+      'Through ReLU: $\\frac{\\partial a}{\\partial z} = \\mathbf{1}[z > 0]$, so $\\frac{\\partial \\mathcal{L}}{\\partial z} = \\frac{\\partial \\mathcal{L}}{\\partial a} \\cdot \\frac{\\partial a}{\\partial z}$.',
+      'Finally, $\\frac{\\partial \\mathcal{L}}{\\partial w} = \\frac{\\partial \\mathcal{L}}{\\partial z} \\cdot x$ and $\\frac{\\partial \\mathcal{L}}{\\partial b} = \\frac{\\partial \\mathcal{L}}{\\partial z}$.',
     ],
     examples: [
-      { input: 'x=2.0, w=1.5, b=-1.0, y=1.0', output: '(1.0, 4.0, 2.0)', note: 'z=2.0, a=2.0, L=1.0, dL/da=2.0' },
-      { input: 'x=2.0, w=-1.0, b=0.0, y=1.0', output: '(1.0, 0.0, 0.0)', note: 'Dead ReLU (z=-2.0) blocks gradient' },
+      { input: 'x=2.0, w=1.5, b=-1.0, y=1.0', output: '(1.0, 4.0, 2.0)', note: '$z = 2.0,\\; a = 2.0,\\; \\mathcal{L} = 1.0,\\; \\frac{\\partial \\mathcal{L}}{\\partial a} = 2.0$' },
+      { input: 'x=2.0, w=-1.0, b=0.0, y=1.0', output: '(1.0, 0.0, 0.0)', note: 'Dead ReLU ($z = -2.0 \\le 0$) blocks gradient flow' },
     ],
     testCases: [
       { name: 'Active ReLU', inputPreview: 'x=2, w=1.5, b=-1, y=1', argsExpr: '(2.0, 1.5, -1.0, 1.0)', expectedExpr: '[1.0, 4.0, 2.0]' },
@@ -266,16 +266,16 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/03-deep-learning-core/01-neural-networks-from-scratch',
     summary: 'Compute mean batch cross-entropy loss directly from raw logits and class IDs.',
     prompt:
-      'Implement `cross_entropy_loss(logits_batch, targets)` where `logits_batch` has shape `(B, C)` and `targets` is a list of `B` integer class indices `0 <= targets[i] < C`. Return the mean negative log-likelihood as a float using the log-sum-exp trick.',
-    constraints: ['1 <= B <= 256, 2 <= C <= 1000', 'Must remain numerically stable for large logits.'],
+      'Implement `cross_entropy_loss(logits_batch, targets)` where `logits_batch` has shape $(B, C)$ and `targets` contains integer class indices $0 \\le y_b < C$. Return the mean negative log-likelihood via the log-sum-exp trick:\n$$\\mathcal{L} = \\frac{1}{B} \\sum_{b=1}^{B} \\left[ m_b + \\log\\!\\left(\\sum_{c=1}^{C} e^{z_{b,c} - m_b}\\right) - z_{b, y_b} \\right], \\qquad m_b = \\max_c z_{b,c}$$',
+    constraints: ['$1 \\le B \\le 256,\\; 2 \\le C \\le 1000$', 'Must remain numerically stable for large logits.'],
     functionName: 'cross_entropy_loss',
     starterCode: `import math\n\ndef cross_entropy_loss(logits_batch: list[list[float]], targets: list[int]) -> float:\n    """Compute mean cross-entropy loss over a batch of raw logits."""\n    # TODO: use log_softmax(row)[target] = (z_y - m) - log(sum(exp(z_j - m)))\n    pass\n`,
     hints: [
-      'For one row z and target y: m = max(z), log_sum_exp = m + math.log(sum(math.exp(v - m) for v in z)).',
-      'Loss for that sample is log_sum_exp - z[y]. Average across all samples in the batch.',
+      'For one row $\\mathbf{z}$ and target $y$: let $m = \\max(\\mathbf{z})$ and $\\operatorname{LSE}(\\mathbf{z}) = m + \\log\\sum_j e^{z_j - m}$.',
+      'The sample loss is $\\operatorname{LSE}(\\mathbf{z}) - z_y$. Average across all $B$ samples in the batch.',
     ],
     examples: [
-      { input: 'logits=[[0.0, 0.0]], targets=[0]', output: '0.693147', note: '-log(0.5) = ln(2)' },
+      { input: 'logits=[[0.0, 0.0]], targets=[0]', output: '0.693147', note: '$-\\log(0.5) = \\ln 2 \\approx 0.693147$' },
     ],
     testCases: [
       { name: 'Uniform 2-class', inputPreview: '[[0,0]], [0]', argsExpr: '([[0.0, 0.0]], [0])', expectedExpr: '0.69314718' },
@@ -294,16 +294,16 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/07-transformers-deep-dive/01-transformer-architecture',
     summary: 'Implement Root Mean Square Layer Normalization used in modern LLMs.',
     prompt:
-      'Implement `rms_norm(x, weight, eps=1e-6)` where `x` is a 1D hidden vector of length `d` and `weight` is a learnable scale vector of length `d`. Compute `rms = sqrt(mean(x^2) + eps)` and return `[ (x_i / rms) * weight_i ]`.',
-    constraints: ['1 <= len(x) == len(weight) <= 4096', 'Default eps = 1e-6.'],
+      'Implement `rms_norm(x, weight, eps=1e-6)` for a hidden vector $\\mathbf{x} \\in \\mathbb{R}^d$ and learnable scale vector $\\mathbf{w} \\in \\mathbb{R}^d$:\n$$\\operatorname{RMS}(\\mathbf{x}) = \\sqrt{\\frac{1}{d}\\sum_{i=1}^{d} x_i^2 + \\varepsilon}, \\qquad y_i = \\frac{x_i}{\\operatorname{RMS}(\\mathbf{x})} \\cdot w_i$$',
+    constraints: ['$1 \\le d \\le 4096$', 'Default $\\varepsilon = 10^{-6}$.'],
     functionName: 'rms_norm',
     starterCode: `import math\n\ndef rms_norm(x: list[float], weight: list[float], eps: float = 1e-6) -> list[float]:\n    """Apply RMSNorm to 1D vector x with scale vector weight."""\n    # TODO: compute rms = sqrt(mean(x_i^2) + eps) and scale\n    pass\n`,
     hints: [
-      'Unlike LayerNorm, RMSNorm does NOT subtract the mean — it only divides by the root mean square.',
-      'mean_sq = sum(v * v for v in x) / len(x); inv_rms = 1.0 / math.sqrt(mean_sq + eps).',
+      'Unlike LayerNorm, RMSNorm does **not** subtract the mean — it only normalizes by $\\operatorname{RMS}(\\mathbf{x})$.',
+      'Compute `mean_sq = sum(v * v for v in x) / len(x)` and `inv_rms = 1.0 / math.sqrt(mean_sq + eps)`.',
     ],
     examples: [
-      { input: 'x=[3.0, 4.0], weight=[1.0, 1.0]', output: '[0.84853, 1.13137]', note: 'rms = sqrt(12.5) ≈ 3.5355' },
+      { input: 'x=[3.0, 4.0], weight=[1.0, 1.0]', output: '[0.84853, 1.13137]', note: '$\\operatorname{RMS}(\\mathbf{x}) = \\sqrt{12.5} \\approx 3.5355$' },
     ],
     testCases: [
       { name: 'Unit weights', inputPreview: 'x=[3,4], w=[1,1]', argsExpr: '([3.0, 4.0], [1.0, 1.0])', expectedExpr: '[0.8485281, 1.1313708]' },
@@ -323,12 +323,12 @@ export const QUEST_LEVELS: QuestLevel[] = [
     summary: 'Implement one Byte Pair Encoding merge pass over a sequence of token IDs.',
     prompt:
       'Implement `bpe_merge(ids, pair, new_id)` that scans a list of integer token IDs left-to-right and replaces every non-overlapping adjacent occurrence of `(pair[0], pair[1])` with `new_id`.',
-    constraints: ['0 <= len(ids) <= 10000', 'Left-to-right greedy: `[1, 1, 1]` merging `(1, 1) -> 9` produces `[9, 1]`.'],
+    constraints: ['$0 \\le \\operatorname{len}(\\text{ids}) \\le 10000$', 'Left-to-right greedy: `[1, 1, 1]` merging `(1, 1)` $\\to$ `9` produces `[9, 1]`.'],
     functionName: 'bpe_merge',
     starterCode: `def bpe_merge(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:\n    """Replace adjacent occurrences of pair=(a, b) in ids with new_id left-to-right."""\n    # TODO: scan with an index pointer i and jump by 2 on match\n    pass\n`,
     hints: [
-      'Use a while loop with index i = 0 so you can advance i += 2 when ids[i] == pair[0] and ids[i+1] == pair[1].',
-      'Otherwise append ids[i] and advance i += 1.',
+      'Use a `while` loop with index `i = 0` so you advance `i += 2` when `ids[i] == pair[0]` and `ids[i + 1] == pair[1]`.',
+      'Otherwise append `ids[i]` and advance `i += 1`.',
     ],
     examples: [
       { input: 'ids=[1, 2, 1, 2, 3], pair=(1, 2), new_id=99', output: '[99, 99, 3]' },
@@ -351,14 +351,14 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 140,
     phaseNumber: 7,
     lessonLink: '/curriculum/phases/07-transformers-deep-dive/02-self-attention-from-scratch',
-    summary: 'Prevent decoder tokens from peeking at future positions.',
+    summary: 'Prevent decoder tokens from peeking at future positions ($j > i$).',
     prompt:
-      'Implement `apply_causal_mask(scores, mask_val=-1e9)` that takes an `(T, T)` attention score matrix and returns a new `(T, T)` matrix where every strictly upper-triangular entry (`col > row`) is replaced by `mask_val`, leaving `col <= row` untouched.',
-    constraints: ['1 <= T <= 128', 'Do not mutate the input matrix.'],
+      'Implement `apply_causal_mask(scores, mask_val=-1e9)` for an attention score matrix $S \\in \\mathbb{R}^{T \\times T}$, returning a new matrix $S^{\\prime}$:\n$$S^{\\prime}_{ij} = \\begin{cases} S_{ij} & \\text{if } j \\le i \\\\ \\text{mask\\_val} & \\text{if } j > i \\end{cases}$$',
+    constraints: ['$1 \\le T \\le 128$', 'Do not mutate the input matrix `scores`.'],
     functionName: 'apply_causal_mask',
     starterCode: `def apply_causal_mask(scores: list[list[float]], mask_val: float = -1e9) -> list[list[float]]:\n    """Mask future positions (j > i) in a T x T attention score matrix."""\n    # TODO: build masked T x T matrix\n    pass\n`,
     hints: [
-      'Position i may attend to all positions j <= i (past and self), and must mask j > i.',
+      'Position $i$ may attend to all past and self positions $j \\le i$, and must mask future positions $j > i$.',
     ],
     examples: [
       { input: 'scores=[[1, 2], [3, 4]], mask_val=-999', output: '[[1.0, -999.0], [3.0, 4.0]]' },
@@ -377,16 +377,16 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 250,
     phaseNumber: 7,
     lessonLink: '/curriculum/phases/07-transformers-deep-dive/02-self-attention-from-scratch',
-    summary: 'Implement Attn(Q, K, V) = softmax(Q K^T / sqrt(d_k) + mask) V from scratch.',
+    summary: 'Implement $\\operatorname{Attn}(Q, K, V) = \\operatorname{softmax}\\!\\left(\\frac{Q K^\\top}{\\sqrt{d_k}} + M\\right) V$ from scratch.',
     prompt:
-      'Implement `scaled_attention(Q, K, V, causal=False)` where `Q`, `K`, `V` are `(T, d)` matrices (list of lists of floats). Compute `scores = (Q @ K^T) / sqrt(d)`, optionally apply a causal mask (`-1e9` for `j > i`), apply row-wise stable softmax, and multiply by `V`.',
-    constraints: ['1 <= T <= 32, 1 <= d <= 64', 'Return a (T, d) list of lists of floats.'],
+      'Implement `scaled_attention(Q, K, V, causal=False)` for matrices $Q, K, V \\in \\mathbb{R}^{T \\times d}$:\n$$\\operatorname{Attn}(Q, K, V) = \\operatorname{softmax}\\!\\left(\\frac{Q K^\\top}{\\sqrt{d}} + M\\right) V$$\nWhen `causal=True`, set $M_{ij} = -10^9$ for $j > i$ before row-wise stable softmax.',
+    constraints: ['$1 \\le T \\le 32,\\; 1 \\le d \\le 64$', 'Return a $(T, d)$ nested list of floats.'],
     functionName: 'scaled_attention',
     starterCode: `import math\n\ndef scaled_attention(\n    Q: list[list[float]],\n    K: list[list[float]],\n    V: list[list[float]],\n    causal: bool = False,\n) -> list[list[float]]:\n    """Compute Attn(Q, K, V) = softmax(Q K^T / sqrt(d_k) [+ causal_mask]) V."""\n    # TODO: 1) Q @ K^T / sqrt(d), 2) optional causal mask, 3) row softmax, 4) weights @ V\n    pass\n`,
     hints: [
-      'Scale factor is 1.0 / math.sqrt(len(Q[0])).',
-      'When causal=True, set scores[i][j] = -1e9 whenever j > i BEFORE row-wise softmax.',
-      'Row 0 of causal attention can only attend to token 0, so output[0] MUST equal V[0]!',
+      'The scaling factor is $\\frac{1}{\\sqrt{d}}$ (`1.0 / math.sqrt(len(Q[0]))`).',
+      'When `causal=True`, set `scores[i][j] = -1e9` whenever $j > i$ **before** applying row-wise softmax.',
+      'Row $0$ of causal attention can only attend to token $0$, so `output[0]` must equal `V[0]`.',
     ],
     examples: [
       { input: 'Causal attention on any Q, K, V', output: 'output[0] == V[0]', note: 'Token 0 only sees itself' },
@@ -422,19 +422,19 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 240,
     phaseNumber: 7,
     lessonLink: '/curriculum/phases/07-transformers-deep-dive/03-positional-encoding',
-    summary: 'Apply 2D pairwise rotations to a token vector at sequence position pos.',
+    summary: 'Apply 2D pairwise rotations to a token vector $\\mathbf{x} \\in \\mathbb{R}^d$ at sequence index $\\text{pos}$.',
     prompt:
-      'Implement `apply_rope(vec, pos, base=10000.0)` for an even-length vector `vec` of dimension `d`. For each pair index `i = 0, 1, ..., d/2 - 1`, compute angle `theta = pos / (base ** (2 * i / d))` and rotate `(vec[2i], vec[2i+1])` by `theta`:\n`out[2i] = x0*cos(theta) - x1*sin(theta)`\n`out[2i+1] = x0*sin(theta) + x1*cos(theta)`.',
-    constraints: ['d is even, 2 <= d <= 1024', 'pos >= 0 integer'],
+      'Implement `apply_rope(vec, pos, base=10000.0)` for an even-length vector $\\mathbf{x} \\in \\mathbb{R}^d$. For each pair index $i \\in \\{0, 1, \\dots, \\frac{d}{2} - 1\\}$, compute $\\theta_i$ and rotate $(x_{2i}, x_{2i+1})$:\n$$\\theta_i = \\frac{\\text{pos}}{\\text{base}^{2i/d}}, \\qquad \\begin{bmatrix} y_{2i} \\\\ y_{2i+1} \\end{bmatrix} = \\begin{bmatrix} \\cos\\theta_i & -\\sin\\theta_i \\\\ \\sin\\theta_i & \\cos\\theta_i \\end{bmatrix} \\begin{bmatrix} x_{2i} \\\\ x_{2i+1} \\end{bmatrix}$$',
+    constraints: ['$d$ is even, $2 \\le d \\le 1024$', '$\\text{pos} \\ge 0$ integer'],
     functionName: 'apply_rope',
     starterCode: `import math\n\ndef apply_rope(vec: list[float], pos: int, base: float = 10000.0) -> list[float]:\n    """Apply 2D rotary positional embedding to even-length vector vec at index pos."""\n    # TODO: iterate over pairs (2*i, 2*i + 1) and rotate by theta\n    pass\n`,
     hints: [
-      'At pos = 0, theta = 0 for all pairs, so cos(0) = 1, sin(0) = 0 and the vector is unchanged.',
-      'Notice RoPE preserves vector L2 norm: ||apply_rope(v, pos)|| == ||v||.',
+      'At $\\text{pos} = 0$, $\\theta_i = 0$ for all pairs, so $\\cos 0 = 1,\\; \\sin 0 = 0$ and the vector is unchanged.',
+      'RoPE is orthogonal and preserves $L_2$ norm: $\\|\\operatorname{RoPE}(\\mathbf{v}, \\text{pos})\\|_2 = \\|\\mathbf{v}\\|_2$.',
     ],
     examples: [
       { input: 'vec=[1.0, 0.0], pos=0', output: '[1.0, 0.0]' },
-      { input: 'vec=[1.0, 0.0], pos=1', output: '[0.54030, 0.84147]', note: 'cos(1), sin(1)' },
+      { input: 'vec=[1.0, 0.0], pos=1', output: '[0.54030, 0.84147]', note: '$(\\cos 1,\\; \\sin 1)$' },
     ],
     testCases: [
       { name: 'pos=0 identity', inputPreview: '[1, 2, 3, 4], pos=0', argsExpr: '([1.0, 2.0, 3.0, 4.0], 0)', expectedExpr: '[1.0, 2.0, 3.0, 4.0]' },
@@ -451,15 +451,15 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 180,
     phaseNumber: 10,
     lessonLink: '/curriculum/phases/10-llm-architecture-and-training/05-decoding-and-sampling',
-    summary: 'Scale logits by temperature, zero out everything outside Top-K, and normalize.',
+    summary: 'Scale logits by temperature $\\tau$, zero out tokens outside Top-$K$, and normalize.',
     prompt:
-      'Implement `topk_probs(logits, k, temperature=1.0)` that scales `logits` by `1 / temperature`, keeps only the `k` largest logits (setting all other probabilities to `0.0`), and returns the normalized probability distribution.',
-    constraints: ['1 <= k <= len(logits)', 'temperature > 0', 'Ties may be broken by keeping earliest indices up to k.'],
+      'Implement `topk_probs(logits, k, temperature=1.0)` that scales logits by $1/\\tau$, keeps only the set $S_K$ of the $k$ largest logits (setting all other probabilities to $0$), and normalizes:\n$$p_i = \\begin{cases} \\dfrac{\\exp(z_i / \\tau)}{\\sum_{j \\in S_K} \\exp(z_j / \\tau)} & i \\in S_K \\\\[6pt] 0 & i \\notin S_K \\end{cases}$$',
+    constraints: ['$1 \\le k \\le \\operatorname{len}(\\text{logits})$', 'Temperature $\\tau > 0$.', 'Break ties by keeping earliest indices up to $k$.'],
     functionName: 'topk_probs',
     starterCode: `import math\n\ndef topk_probs(logits: list[float], k: int, temperature: float = 1.0) -> list[float]:\n    """Apply temperature scaling and Top-K filtering, returning normalized probabilities."""\n    # TODO: select top-k indices, run stable softmax over them, return full-length probs\n    pass\n`,
     hints: [
-      'Sort indices by (-logits[i], i) and take the first k indices.',
-      'Apply stable softmax over just the kept k scaled logits (logit / temperature), placing 0.0 elsewhere.',
+      'Sort indices by `(-logits[i], i)` and take the first $k$ indices.',
+      'Apply stable softmax over just the kept $k$ scaled logits $z_i / \\tau$, placing `0.0` elsewhere.',
     ],
     examples: [
       { input: 'logits=[1.0, 3.0, 2.0], k=1, temperature=1.0', output: '[0.0, 1.0, 0.0]' },
@@ -481,15 +481,15 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 140,
     phaseNumber: 11,
     lessonLink: '/curriculum/phases/11-rag-and-knowledge/01-rag-architecture',
-    summary: 'Blend dense cosine scores and BM25 lexical scores to return top-k doc IDs.',
+    summary: 'Blend dense cosine scores and BM25 lexical scores to return top-$k$ doc IDs.',
     prompt:
-      'Implement `hybrid_rank(dense_scores, bm25_scores, alpha=0.5, top_k=2)` where `dense_scores` and `bm25_scores` are dicts mapping `doc_id -> float`. Combined score for every doc appearing in either dict is `alpha * dense + (1 - alpha) * bm25` (missing score defaults to `0.0`). Return the top `top_k` doc IDs sorted by descending score (tie-break alphabetically by `doc_id`).',
-    constraints: ['0.0 <= alpha <= 1.0', 'top_k >= 1'],
+      'Implement `hybrid_rank(dense_scores, bm25_scores, alpha=0.5, top_k=2)` where both dicts map `doc_id` $\\to \\mathbb{R}$. For every document $d$ in the union of both dicts (defaulting missing scores to $0$), compute:\n$$s(d) = \\alpha \\cdot s_{\\text{dense}}(d) + (1 - \\alpha) \\cdot s_{\\text{BM25}}(d)$$\nReturn the top `top_k` doc IDs sorted by descending $s(d)$ (tie-break alphabetically by `doc_id`).',
+    constraints: ['$0 \\le \\alpha \\le 1$', '$\\text{top\\_k} \\ge 1$'],
     functionName: 'hybrid_rank',
     starterCode: `def hybrid_rank(\n    dense_scores: dict[str, float],\n    bm25_scores: dict[str, float],\n    alpha: float = 0.5,\n    top_k: int = 2,\n) -> list[str]:\n    """Return top_k doc IDs ranked by alpha * dense + (1 - alpha) * bm25."""\n    # TODO: union keys, compute blended score, sort descending (-score, doc_id)\n    pass\n`,
     hints: [
-      'Collect all_docs = set(dense_scores) | set(bm25_scores).',
-      'Sort with key=lambda d: (-score[d], d) and slice [:top_k].',
+      'Collect `all_docs = set(dense_scores) | set(bm25_scores)`.',
+      'Sort with `key=lambda d: (-score[d], d)` and slice `[:top_k]`.',
     ],
     examples: [
       { input: 'dense={"a":0.9,"b":0.2}, bm25={"b":1.0,"c":0.5}, alpha=0.5, top_k=2', output: '["b", "a"]' },
@@ -511,12 +511,12 @@ export const QUEST_LEVELS: QuestLevel[] = [
     lessonLink: '/curriculum/phases/11-rag-and-knowledge/03-hybrid-search-and-reranking',
     summary: 'Fuse multiple ranked retrieval lists without needing score calibration.',
     prompt:
-      'Implement `rrf_fuse(rankings, k=60)` where `rankings` is a list of ranked doc-ID lists (1-based rank `r = 1, 2, ...`). Each doc accumulates `1.0 / (k + r)` across every list it appears in. Return all unique doc IDs sorted by descending RRF score (tie-break alphabetically).',
-    constraints: ['k >= 1', 'Rankings may have different lengths or partial overlap.'],
+      'Implement `rrf_fuse(rankings, k=60)` where `rankings` is a list of ranked doc-ID lists using 1-based rank $r_m(d) \\in \\{1, 2, \\dots\\}$. Each document accumulates:\n$$\\operatorname{RRF}(d) = \\sum_{m} \\frac{1}{k + r_m(d)}$$\nReturn all unique doc IDs sorted by descending $\\operatorname{RRF}(d)$ (tie-break alphabetically).',
+    constraints: ['$k \\ge 1$', 'Rankings may have different lengths or partial overlap.'],
     functionName: 'rrf_fuse',
     starterCode: `def rrf_fuse(rankings: list[list[str]], k: int = 60) -> list[str]:\n    """Fuse multiple ranked document lists via Reciprocal Rank Fusion: sum(1 / (k + rank))."""\n    # TODO: accumulate 1.0 / (k + rank) with 1-based rank\n    pass\n`,
     hints: [
-      'Use enumerate(ranking, start=1) so the first document has rank 1 -> 1.0 / (k + 1).',
+      'Use `enumerate(ranking, start=1)` so the top-ranked document has rank $r = 1$ contributing $\\frac{1}{k + 1}$.',
     ],
     examples: [
       { input: 'rankings=[["d1", "d2"], ["d2", "d3"]], k=60', output: '["d2", "d1", "d3"]', note: 'd2 appears in both lists!' },
@@ -580,18 +580,18 @@ export const QUEST_LEVELS: QuestLevel[] = [
     xp: 200,
     phaseNumber: 18,
     lessonLink: '/curriculum/phases/18-evaluation-and-safety/01-evaluation-fundamentals',
-    summary: 'Compute Macro-averaged F1 across imbalanced multi-class predictions.',
+    summary: 'Compute Macro-averaged $F_1$ across imbalanced multi-class predictions.',
     prompt:
-      'Implement `macro_f1(y_true, y_pred)` for equal-length lists of integer class labels. Consider all unique classes present in `set(y_true) | set(y_pred)`. For each class `c`, compute `F1_c = 2 * TP / (2 * TP + FP + FN)` (or `0.0` if denominator is `0`), and return the unweighted average across all classes.',
-    constraints: ['1 <= len(y_true) == len(y_pred) <= 10000', 'Must not divide by zero when a class has zero TP/FP/FN.'],
+      'Implement `macro_f1(y_true, y_pred)` for equal-length integer label lists. Let $\\mathcal{C} = \\operatorname{set}(y_{\\text{true}}) \\cup \\operatorname{set}(y_{\\text{pred}})$. For each class $c \\in \\mathcal{C}$, compute:\n$$\\operatorname{F1}_c = \\frac{2\\,\\mathrm{TP}_c}{2\\,\\mathrm{TP}_c + \\mathrm{FP}_c + \\mathrm{FN}_c}, \\qquad \\text{Macro-F1} = \\frac{1}{|\\mathcal{C}|} \\sum_{c \\in \\mathcal{C}} \\operatorname{F1}_c$$\nTreat $\\operatorname{F1}_c = 0.0$ if its denominator is $0$.',
+    constraints: ['$1 \\le \\operatorname{len}(y_{\\text{true}}) = \\operatorname{len}(y_{\\text{pred}}) \\le 10000$', 'Must not divide by zero when a class has zero $\\mathrm{TP}, \\mathrm{FP}, \\mathrm{FN}$.'],
     functionName: 'macro_f1',
     starterCode: `def macro_f1(y_true: list[int], y_pred: list[int]) -> float:\n    """Compute unweighted Macro-F1 across all unique classes in y_true and y_pred."""\n    # TODO: for each class c, count TP, FP, FN and average per-class F1\n    pass\n`,
     hints: [
-      'Notice F1 = 2*TP / (2*TP + FP + FN) avoids separate precision/recall zero-division edge cases.',
-      'Loop over classes = set(y_true) | set(y_pred).',
+      'Using $\\operatorname{F1}_c = \\frac{2\\,\\mathrm{TP}_c}{2\\,\\mathrm{TP}_c + \\mathrm{FP}_c + \\mathrm{FN}_c}$ avoids separate precision/recall zero-division edge cases.',
+      'Loop over `classes = set(y_true) | set(y_pred)`.',
     ],
     examples: [
-      { input: 'y_true=[0, 1, 1], y_pred=[0, 1, 0]', output: '0.66667', note: 'F1(0)=2/3, F1(1)=2/3 -> avg=2/3' },
+      { input: 'y_true=[0, 1, 1], y_pred=[0, 1, 0]', output: '0.66667', note: '$\\operatorname{F1}_0 = \\frac{2}{3},\\; \\operatorname{F1}_1 = \\frac{2}{3} \\Rightarrow \\text{Macro-F1} = \\frac{2}{3}$' },
     ],
     testCases: [
       { name: 'Perfect predictions', inputPreview: '[0,1,2] vs [0,1,2]', argsExpr: '([0, 1, 2], [0, 1, 2])', expectedExpr: '1.0' },

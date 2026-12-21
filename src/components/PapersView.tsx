@@ -22,6 +22,7 @@ import {
   VisualLightboxModal,
   type LightboxFigure,
 } from './ExternalVisualGallery.tsx';
+import { RichMathText } from './RichMathText.tsx';
 import { EXTERNAL_ARCHITECTURE_VISUALS } from '@/lib/externalVisuals';
 import type { CatalogData } from '@/types';
 
@@ -171,24 +172,26 @@ function PaperCard({
           <div className="mt-1 text-xs text-muted-foreground">{authorSummary}</div>
 
           {paper.whyItMatters && (
-            <p className="mt-2 border-l-2 border-cobalt pl-3 text-[13px] leading-relaxed text-foreground/90">
-              {paper.whyItMatters}
-            </p>
+            <div className="mt-2 border-l-2 border-cobalt pl-3 text-[13px] leading-relaxed text-foreground/90">
+              <RichMathText text={paper.whyItMatters} inline />
+            </div>
           )}
 
           {paper.abstract && (
             <div className="mt-2">
               {compact ? (
-                <p className="line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">{paper.abstract}</p>
+                <div className="line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
+                  <RichMathText text={paper.abstract} inline />
+                </div>
               ) : (
                 <>
-                  <p
+                  <div
                     className={`text-[13px] leading-relaxed text-muted-foreground ${
                       expanded ? '' : 'line-clamp-2'
                     }`}
                   >
-                    {paper.abstract}
-                  </p>
+                    <RichMathText text={paper.abstract} inline />
+                  </div>
                   {paper.abstract.length > 180 && (
                     <button
                       type="button"
