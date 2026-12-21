@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-21T12:25:29.661Z",
+  "lastActiveModule": "phases/07-transformers-deep-dive/06-bert-masked-language-modeling",
+  "lastRoute": "/curriculum/phases/07-transformers-deep-dive/06-bert-masked-language-modeling",
+  "completedModules": [],
+  "moduleQuizzes": {
+    "phases/00-setup-and-tooling/01-dev-environment": {
+      "score": 3,
+      "total": 5,
+      "completedAt": "2026-12-19T10:30:18.951Z"
+    },
+    "phases/01-math-foundations/01-linear-algebra-intuition": {
+      "score": 0,
+      "total": 5,
+      "completedAt": "2026-12-19T12:46:19.327Z"
+    }
+  },
+  "notes": {},
+  "checkpoints": {
+    "phases/00-setup-and-tooling/01-dev-environment": {
+      "status": "in_progress",
+      "scrollPct": 100,
+      "lastVisitedAt": "2026-12-21T12:13:22.333Z",
+      "title": "Dev Environment",
+      "route": "/curriculum/phases/00-setup-and-tooling/01-dev-environment",
+      "quizAnswers": {
+        "0": 1
+      },
+      "quizSubmitted": false
+    },
+    "phases/01-math-foundations/04-calculus-for-ml": {
+      "status": "in_progress",
+      "scrollPct": 44,
+      "lastVisitedAt": "2026-12-19T10:53:08.801Z",
+      "title": "Calculus for Machine Learning",
+      "route": "/curriculum/phases/01-math-foundations/04-calculus-for-ml"
+    },
+    "phases/07-transformers-deep-dive/02-self-attention-from-scratch": {
+      "status": "in_progress",
+      "scrollPct": 0,
+      "lastVisitedAt": "2026-12-19T12:44:38.538Z",
+      "title": "Self-Attention from Scratch",
+      "route": "/curriculum/phases/07-transformers-deep-dive/02-self-attention-from-scratch"
+    },
+    "phases/01-math-foundations/01-linear-algebra-intuition": {
+      "status": "in_progress",
+      "scrollPct": 100,
+      "lastVisitedAt": "2026-12-19T13:57:05.465Z",
+      "title": "Linear Algebra Intuition",
+      "route": "/curriculum/phases/01-math-foundations/01-linear-algebra-intuition",
+      "quizAnswers": {},
+      "quizSubmitted": false
+    },
+    "phases/01-math-foundations/02-vectors-matrices-operations": {
+      "status": "in_progress",
+      "scrollPct": 59,
+      "lastVisitedAt": "2026-12-19T13:13:00.829Z",
+      "title": "Vectors, Matrices & Operations",
+      "route": "/curriculum/phases/01-math-foundations/02-vectors-matrices-operations"
+    },
+    "phases/00-setup-and-tooling/02-git-and-collaboration": {
+      "status": "in_progress",
+      "scrollPct": 16,
+      "lastVisitedAt": "2026-12-19T16:39:37.160Z",
+      "title": "Git & Collaboration",
+      "route": "/curriculum/phases/00-setup-and-tooling/02-git-and-collaboration"
+    },
+    "phases/05-nlp-foundations-to-advanced/29-dialogue-state-tracking": {
+      "status": "in_progress",
+      "scrollPct": 0,
+      "lastVisitedAt": "2026-12-19T13:54:18.395Z",
+      "title": "Dialogue State Tracking",
+      "route": "/curriculum/phases/05-nlp-foundations-to-advanced/29-dialogue-state-tracking"
+    },
+    "curriculum:certifications/aws/CLOUD_PRACTITIONER_BRIDGE.md": {
+      "status": "in_progress",
+      "scrollPct": 0,
+      "lastVisitedAt": "2026-12-19T13:57:16.707Z",
+      "title": "certifications/aws/CLOUD_PRACTITIONER_BRIDGE.md",
+      "route": "/curriculum/certifications/aws/CLOUD_PRACTITIONER_BRIDGE.md"
+    },
+    "phases/00-setup-and-tooling/03-gpu-setup-and-cloud": {
+      "status": "in_progress",
+      "scrollPct": 9,
+      "lastVisitedAt": "2026-12-19T16:39:39.904Z",
+      "title": "GPU Setup & Cloud",
+      "route": "/curriculum/phases/00-setup-and-tooling/03-gpu-setup-and-cloud"
+    },
+    "phases/09-reinforcement-learning/01-mdps-states-actions-rewards": {
+      "status": "in_progress",
+      "scrollPct": 12,
+      "lastVisitedAt": "2026-12-19T16:39:43.011Z",
+      "title": "MDPs, States, Actions & Rewards",
+      "route": "/curriculum/phases/09-reinforcement-learning/01-mdps-states-actions-rewards"
+    },
+    "phases/00-setup-and-tooling/05-jupyter-notebooks": {
+      "status": "in_progress",
+      "scrollPct": 7,
+      "lastVisitedAt": "2026-12-21T12:13:34.053Z",
+      "title": "Jupyter Notebooks",
+      "route": "/curriculum/phases/00-setup-and-tooling/05-jupyter-notebooks"
+    },
+    "phases/03-deep-learning-core/10-mini-framework": {
+      "status": "in_progress",
+      "scrollPct": 15,
+      "lastVisitedAt": "2026-12-21T12:13:50.770Z",
+      "title": "Build Your Own Mini Framework",
+      "route": "/curriculum/phases/03-deep-learning-core/10-mini-framework"
+    },
+    "phases/04-computer-vision/03-cnns-lenet-to-resnet": {
+      "status": "in_progress",
+      "scrollPct": 7,
+      "lastVisitedAt": "2026-12-21T12:25:04.439Z",
+      "title": "CNNs — LeNet to ResNet",
+      "route": "/curriculum/phases/04-computer-vision/03-cnns-lenet-to-resnet"
+    },
+    "phases/07-transformers-deep-dive/06-bert-masked-language-modeling": {
+      "status": "in_progress",
+      "scrollPct": 81,
+      "lastVisitedAt": "2026-12-21T12:25:29.661Z",
+      "title": "BERT — Masked Language Modeling",
+      "route": "/curriculum/phases/07-transformers-deep-dive/06-bert-masked-language-modeling"
+    }
+  },
+  "quests": {
+    "solvedIds": [],
+    "xp": 0,
+    "levelCode": {
+      "lv-01-dot-cosine": "import math\n\ndef dot_and_cosine(a: list[float], b: list[float]) -> tuple[float, float]:\n    \"\"\"Return (dot_product, cosine_similarity) for two equal-length vectors.\"\"\"\n    # TODO: compute dot product and L2 norms\n    pass\n"
+    },
+    "openedChests": []
+  }
+}

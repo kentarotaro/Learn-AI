@@ -1,0 +1,396 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: 'Funnel Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Funnel Display', 'Funnel Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-cobalt: var(--brand-cobalt);
+  --color-cobalt-soft: var(--brand-cobalt-soft);
+  --color-lime-mark: var(--brand-lime);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+}
+
+:root {
+  /* Light Mode — Clean crisp white paper + cohesive accent from the flowchart reference */
+  --background: #f8f9fb;
+  --foreground: #11131a;
+  --card: #ffffff;
+  --card-foreground: #11131a;
+  --popover: #ffffff;
+  --popover-foreground: #11131a;
+  --primary: #11131a;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f3f6;
+  --secondary-foreground: #11131a;
+  --muted: #f2f4f7;
+  --muted-foreground: #5c6375;
+  --accent: #edf0f5;
+  --accent-foreground: #11131a;
+  --destructive: #dc3545;
+  --destructive-foreground: #ffffff;
+  --border: #e2e6ee;
+  --input: #d8dde7;
+  --ring: #4f6ef7;
+
+  --sidebar: #fcfcfd;
+  --sidebar-foreground: #11131a;
+  --sidebar-primary: #11131a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef1f6;
+  --sidebar-accent-foreground: #11131a;
+  --sidebar-border: #e5e8f0;
+  --sidebar-ring: #4f6ef7;
+
+  /* Flowchart-derived semantic accent (Periwinkle Blue + Lime verified marker) */
+  --brand-cobalt: #4f6ef7;
+  --brand-cobalt-soft: rgba(79, 110, 247, 0.1);
+  --brand-lime: #84cc16;
+  --grid-line: rgba(17, 19, 26, 0.05);
+  --selection-lime: #d9f99d;
+
+  /* Tiny square category markers matched directly to the 7-hue flowchart reference */
+  --dot-overview: #11131a;
+  --dot-placement: #d982eb;
+  --dot-curriculum: #5c7cfa;
+  --dot-projects: #f5b44c;
+  --dot-certs: #5cb6f5;
+  --dot-playground: #84cc16;
+
+  --chart-1: #5c7cfa;
+  --chart-2: #e2e6ee;
+
+  /* Crisp 4px technical radius system */
+  --radius: 0.25rem;
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Embedded course interactive figures compatibility (light) */
+  --bg: #ffffff;
+  --bg-surface: #f8f9fb;
+  --ink: #11131a;
+  --ink-soft: #4b5263;
+  --ink-mute: #6b7285;
+  --rule: #d8dde7;
+  --rule-soft: #e5e8f0;
+  --blueprint: #4f6ef7;
+  --warn: #d97706;
+  --font-body: var(--font-sans);
+
+  --m-paper: #ffffff;
+  --m-panel: #f8f9fb;
+  --m-panel-edge: #e2e6ee;
+  --m-ink: #11131a;
+  --m-ink-soft: #4b5263;
+  --m-ink-mute: #6b7285;
+  --m-rule: rgba(17, 19, 26, 0.14);
+  --m-rule-strong: rgba(17, 19, 26, 0.34);
+  --m-accent: #4f6ef7;
+  --m-code-bg: #f2f4f7;
+  --m-grey-ink: #475569;
+  --m-grey-fill: #e2e8f0;
+  --m-blue-ink: #2c4bd8;
+  --m-blue-fill: #e8eeff;
+  --m-teal-ink: #0f6e68;
+  --m-teal-fill: #e6f7f5;
+  --m-violet-ink: #7e22ce;
+  --m-violet-fill: #f6e8fc;
+  --m-green-ink: #3f6212;
+  --m-green-fill: #ecf9d2;
+  --m-amber-ink: #92400e;
+  --m-amber-fill: #fef3d4;
+  --m-plum-ink: #9d174d;
+  --m-plum-fill: #fde8ef;
+  --m-olive-ink: #3f6212;
+  --m-olive-fill: #ecf9d2;
+  --m-indigo-ink: #3730a3;
+  --m-indigo-fill: #e8eeff;
+  --m-rose-ink: #be123c;
+  --m-rose-fill: #ffe4e6;
+}
+
+.dark {
+  /* Dark Mode — Pure deep neutral black/obsidian (no blue tint), seamlessly harmonized with flowchart hues */
+  --background: #09090b;
+  --foreground: #f4f4f5;
+  --card: #111113;
+  --card-foreground: #f4f4f5;
+  --popover: #141417;
+  --popover-foreground: #f4f4f5;
+  --primary: #fafafa;
+  --primary-foreground: #09090b;
+  --secondary: #18181b;
+  --secondary-foreground: #f4f4f5;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --accent: #202024;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --destructive-foreground: #09090b;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #8ea8ff;
+
+  --sidebar: #060608;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #09090b;
+  --sidebar-accent: #18181b;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #202024;
+  --sidebar-ring: #8ea8ff;
+
+  /* Flowchart-matched soft accents on pure obsidian */
+  --brand-cobalt: #8ea8ff;
+  --brand-cobalt-soft: rgba(142, 168, 255, 0.14);
+  --brand-lime: #bef264;
+  --grid-line: rgba(255, 255, 255, 0.055);
+  --selection-lime: rgba(190, 242, 100, 0.25);
+
+  --dot-overview: #f4f4f5;
+  --dot-placement: #e9a8f2;
+  --dot-curriculum: #8ea8ff;
+  --dot-projects: #ffd180;
+  --dot-certs: #8cc8f8;
+  --dot-playground: #c7f284;
+
+  --chart-1: #8ea8ff;
+  --chart-2: #27272a;
+
+  /* Embedded course interactive figures compatibility (pure obsidian dark) */
+  --bg: #111113;
+  --bg-surface: #18181b;
+  --ink: #f4f4f5;
+  --ink-soft: #d4d4d8;
+  --ink-mute: #a1a1aa;
+  --rule: #27272a;
+  --rule-soft: rgba(255, 255, 255, 0.12);
+  --blueprint: #8ea8ff;
+  --warn: #ffd180;
+
+  --m-paper: #111113;
+  --m-panel: #161619;
+  --m-panel-edge: #27272a;
+  --m-ink: #f4f4f5;
+  --m-ink-soft: #d4d4d8;
+  --m-ink-mute: #a1a1aa;
+  --m-rule: rgba(255, 255, 255, 0.14);
+  --m-rule-strong: rgba(255, 255, 255, 0.34);
+  --m-accent: #8ea8ff;
+  --m-code-bg: #18181b;
+  --m-grey-ink: #cbd5e1;
+  --m-grey-fill: #202227;
+  --m-blue-ink: #8ea8ff;
+  --m-blue-fill: #171e30;
+  --m-teal-ink: #7dd3fc;
+  --m-teal-fill: #13222d;
+  --m-violet-ink: #e9a8f2;
+  --m-violet-fill: #25192a;
+  --m-green-ink: #c7f284;
+  --m-green-fill: #192415;
+  --m-amber-ink: #ffd180;
+  --m-amber-fill: #292013;
+  --m-plum-ink: #f9a8d4;
+  --m-plum-fill: #291824;
+  --m-olive-ink: #c7f284;
+  --m-olive-fill: #192415;
+  --m-indigo-ink: #8ea8ff;
+  --m-indigo-fill: #171e30;
+  --m-rose-ink: #ff9999;
+  --m-rose-fill: #2a1719;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  ::selection {
+    background-color: var(--selection-lime);
+    color: #09090b;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--font-mono);
+  }
+
+  :focus-visible {
+    outline: 2px dashed var(--brand-cobalt);
+    outline-offset: 2px;
+  }
+}
+
+/* Signature 24px engineering graph-paper grid for data canvases */
+.canvas-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Signature bounding-box corner handles */
+.region-box {
+  position: relative;
+}
+.region-box::before,
+.region-box::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--card);
+  border: 1.5px solid var(--foreground);
+  pointer-events: none;
+}
+.region-box::before {
+  top: -3.5px;
+  left: -3.5px;
+}
+.region-box::after {
+  bottom: -3.5px;
+  right: -3.5px;
+}
+
+/* Crisp technical mono chip */
+.label-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  padding: 0.22rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.1;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+/* Unify all 1,619 embedded course interactive figures (```figure) to match PaperDiagram & pure white/obsidian theme */
+.lf,
+.lesson-figure.lf-animated {
+  border-radius: 4px !important;
+  border: 1px solid var(--border) !important;
+  background-color: var(--card) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans) !important;
+  overflow: hidden;
+  margin: 1.5rem 0 !important;
+}
+
+.lf .lf-head {
+  background-color: var(--card) !important;
+  border-bottom: 1px solid var(--border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--muted-foreground) !important;
+  padding: 10px 16px !important;
+}
+
+.lf .lf-head .lf-label {
+  color: var(--brand-cobalt) !important;
+  font-weight: 600 !important;
+}
+
+.lf .lf-body {
+  background-color: var(--bg) !important;
+  color: var(--foreground) !important;
+  padding: 16px !important;
+}
+
+.lf .lf-ctrl label {
+  font-family: var(--font-mono) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  color: var(--muted-foreground) !important;
+}
+
+.lf button,
+.lf .lf-btn {
+  border-radius: 3px !important;
+  border-color: var(--border) !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* Subtle tactile checkerboard canvas for Quest Adventure Map & Roadmap (light white + pure obsidian dark) */
+.checker-canvas {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(45deg, var(--grid-line) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grid-line) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grid-line) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grid-line) 75%);
+  background-size: 44px 44px;
+  background-position: 0 0, 0 22px, 22px -22px, -22px 0;
+}
+
+@keyframes quest-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+.quest-float {
+  animation: quest-float 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-float {
+    animation: none;
+  }
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}

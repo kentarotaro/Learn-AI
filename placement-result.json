@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 2,
+  "source": "find-your-level",
+  "submittedAt": "2026-12-18T18:33:06.554Z",
+  "gradedAt": "2026-12-18T18:42:00.000Z",
+  "graded": true,
+  "totalScore": 1,
+  "maxScore": 10,
+  "entryPhase": 1,
+  "entryPhaseName": "Phase 1: Math Foundations",
+  "recommendation": "Start from the ground up — bangun intuisi Linear Algebra, Calculus, dan Probability dari Phase 1 sebelum masuk ke ML dan Deep Learning.",
+  "areas": [
+    { "id": "math", "name": "Math & Statistics", "score": 0, "max": 2 },
+    { "id": "ml", "name": "Classical ML", "score": 0, "max": 2 },
+    { "id": "dl", "name": "Deep Learning", "score": 1, "max": 2 },
+    { "id": "nlp", "name": "NLP & Transformers", "score": 0, "max": 2 },
+    { "id": "applied", "name": "Applied AI", "score": 0, "max": 2 }
+  ],
+  "answers": {
+    "Q1": "B",
+    "Q2": "C",
+    "Q3": "C",
+    "Q4": "A",
+    "Q5": "A",
+    "Q6": "C",
+    "Q7": "A",
+    "Q8": "D",
+    "Q9": "B",
+    "Q10": "A"
+  },
+  "details": [
+    { "id": "Q1", "selected": "B", "correct": "A", "isCorrect": false, "explanation": "The dot product is 1*4 + 2*5 + 3*6 = 32." },
+    { "id": "Q2", "selected": "C", "correct": "D", "isCorrect": false, "explanation": "Exactly two heads has probability C(3,2) * (1/2)^3 = 3/8." },
+    { "id": "Q3", "selected": "C", "correct": "B", "isCorrect": false, "explanation": "The model correctly predicts the 90% negative examples and misses the 10% positive examples, so its accuracy is 90%." },
+    { "id": "Q4", "selected": "A", "correct": "C", "isCorrect": false, "explanation": "The number of trees is configured before training. Split thresholds, leaf predictions, and node impurity are learned during fitting." },
+    { "id": "Q5", "selected": "A", "correct": "A", "isCorrect": true, "explanation": "The chain rule propagates derivatives so the loss gradient can be computed with respect to each weight." },
+    { "id": "Q6", "selected": "C", "correct": "D", "isCorrect": false, "explanation": "Residual paths give gradients a shorter route through deep networks, reducing degradation caused by vanishing gradients." },
+    { "id": "Q7", "selected": "A", "correct": "C", "isCorrect": false, "explanation": "Attention compares queries with keys and uses the resulting weights to combine values." },
+    { "id": "Q8", "selected": "D", "correct": "B", "isCorrect": false, "explanation": "LoRA freezes the base model and trains small low-rank update matrices, reducing trainable parameters." },
+    { "id": "Q9", "selected": "B", "correct": "A", "isCorrect": false, "explanation": "A RAG pipeline retrieves relevant material and supplies it as context before the language model generates an answer." },
+    { "id": "Q10", "selected": "A", "correct": "B", "isCorrect": false, "explanation": "A coordinator decomposes work, assigns tasks, routes messages, and manages collaboration among specialized agents." }
+  ],
+  "interview": {
+    "why": "Mempelajari AI Engineering secara menyeluruh dari fondasi hingga sistem produksi dan agent.",
+    "hoursPerWeek": "~5 h",
+    "buildGoal": "Membangun aplikasi AI, model, dan sistem agent dari dasar (from scratch)."
+  }
+}

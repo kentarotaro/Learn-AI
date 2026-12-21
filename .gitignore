@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.lesson-screen/
+node_modules/
+dist/
+curriculum/
+papers-cache.json
+.agents/
+.claude/
+.trae/
+.DS_Store
+Thumbs.db
