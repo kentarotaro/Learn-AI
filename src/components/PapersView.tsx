@@ -351,6 +351,7 @@ export function LessonPapersPanel({ phaseNumber }: { phaseNumber?: number }) {
 export function PapersView({ catalog }: { catalog: CatalogData }) {
   const [searchParams] = useSearchParams();
   const [category, setCategory] = useState('cs.AI');
+  const [figureCategory, setFigureCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [phaseFilter, setPhaseFilter] = useState<string>(() => searchParams.get('phase') || 'all');
 
@@ -404,12 +405,13 @@ export function PapersView({ catalog }: { catalog: CatalogData }) {
     const q = query.trim().toLowerCase();
     const pNum = phaseFilter === 'all' ? null : Number.parseInt(phaseFilter, 10);
     return EXTERNAL_ARCHITECTURE_VISUALS.filter((v) => {
+      if (figureCategory !== 'All' && v.category !== figureCategory) return false;
       if (pNum !== null && !v.phases.includes(pNum)) return false;
       if (!q) return true;
       const hay = `${v.title} ${v.caption} ${v.citationText} ${v.paperArxivId || ''} ${v.keywords.join(' ')}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [phaseFilter, query]);
+  }, [figureCategory, phaseFilter, query]);
 
   return (
     <div className="space-y-6">
@@ -561,7 +563,36 @@ export function PapersView({ catalog }: { catalog: CatalogData }) {
           ))}
         </TabsContent>
 
-        <TabsContent value="figures" className="mt-4">
+        <TabsContent value="figures" className="mt-4 space-y-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {['All', 'Architecture', 'Foundations', 'Training', 'Retrieval & Alignment', 'Tooling & Systems'].map(
+              (cat) => {
+                const active = figureCategory === cat;
+                const count =
+                  cat === 'All'
+                    ? EXTERNAL_ARCHITECTURE_VISUALS.length
+                    : EXTERNAL_ARCHITECTURE_VISUALS.filter((v) => v.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => {
+                      playClick();
+                      setFigureCategory(cat);
+                    }}
+                    className={`rounded-[3px] border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                      active
+                        ? 'border-foreground bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:border-foreground/40 hover:text-foreground'
+                    }`}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              }
+            )}
+          </div>
+
           {filteredVisuals.length === 0 ? (
             <Card>
               <CardContent className="p-8 text-center text-sm text-muted-foreground">
@@ -571,8 +602,8 @@ export function PapersView({ catalog }: { catalog: CatalogData }) {
           ) : (
             <ExternalVisualGallery
               visuals={filteredVisuals}
-              heading="Cited paper & architecture figures"
-              description="Open-access research diagrams (BERT, Transformer, ViT, ResNet, RAG, LoRA, Diffusion, RLHF) linked to papers & lessons"
+              heading={`Cited paper & architecture figures (${filteredVisuals.length})`}
+              description="Open-access research & textbook diagrams spanning all 20 phases (Git, Docker, Math, ML, CNN, U-Net, Audio, BERT, Transformer, ViT, Diffusion, VAE, RAG, LoRA, RLHF, Kubernetes, ROC)"
             />
           )}
         </TabsContent>

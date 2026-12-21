@@ -232,10 +232,17 @@ export function LessonReaderView({
   }, [doc]);
 
   const externalVisuals = useMemo(() => {
-    if (!doc || doc.type === 'directory' || doc.kind === 'directory' || doc.kind === 'image') return [];
+    if (!doc || doc.kind === 'image') return [];
+    const inferredPhase =
+      typeof doc.moduleInfo?.phaseNumber === 'number'
+        ? doc.moduleInfo.phaseNumber
+        : (() => {
+            const m = (doc.moduleId || doc.path || '').match(/phases\/(\d+)-/i);
+            return m ? Number.parseInt(m[1], 10) : undefined;
+          })();
     return getExternalVisualsForLesson(
       doc.moduleId || doc.path,
-      doc.moduleInfo?.phaseNumber,
+      inferredPhase,
       doc.moduleInfo?.title || doc.title || '',
       3
     );
@@ -397,6 +404,14 @@ export function LessonReaderView({
               />
             </CardContent>
           </Card>
+        )}
+
+        {externalVisuals.length > 0 && (
+          <ExternalVisualGallery
+            visuals={externalVisuals}
+            heading="External reference & architecture figures"
+            description="Cited open-access diagrams matched to this section"
+          />
         )}
 
         <div>

@@ -457,7 +457,13 @@ test('parseArxivNewHtml parses live arXiv cs.AI DOM structure and generates BibT
   assert.ok(bertVisuals.length >= 2);
   assert.match(bertVisuals[0].id, /^bert-/);
   assert.equal(CERTIFICATION_TRACKS.length, 4);
+  assert.ok(EXTERNAL_ARCHITECTURE_VISUALS.length >= 40, `Expected >=40 external visuals, got ${EXTERNAL_ARCHITECTURE_VISUALS.length}`);
   assert.ok(EXTERNAL_ARCHITECTURE_VISUALS.every((v) => v.imageUrl.startsWith('https://') && v.citationText.length > 10));
+  // Guarantee EVERY single curriculum phase 0..19 has >=2 matched external cited visuals
+  for (let p = 0; p <= 19; p++) {
+    const matched = getExternalVisualsForLesson(`phases/${String(p).padStart(2, '0')}-sample/01-intro`, p, 'Intro');
+    assert.ok(matched.length >= 2, `Phase ${p} should have >=2 external visuals, got ${matched.length}`);
+  }
   assert.equal(
     getResourceProviderBadge({ id: 'certifications/aws/README.md', docPath: 'certifications/aws/README.md', title: 'AWS' })?.label,
     'AWS'

@@ -6,8 +6,18 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CurriculumRoadmap } from './CurriculumRoadmap.tsx';
-import { CERTIFICATION_TRACKS, getResourceProviderBadge } from '@/lib/externalVisuals';
-import { playClick, playLessonOpen, playNodeTap, playToggle } from '@/lib/soundEffects';
+import {
+  ExternalVisualGallery,
+  VisualLightboxModal,
+  type LightboxFigure,
+} from './ExternalVisualGallery.tsx';
+import {
+  CERTIFICATION_TRACKS,
+  getPrimaryVisualForPhase,
+  getResourceProviderBadge,
+  getVisualsForCollectionTab,
+} from '@/lib/externalVisuals';
+import { playClick, playImageOpen, playLessonOpen, playNodeTap, playToggle } from '@/lib/soundEffects';
 import type { CatalogData, ProgressState, ResourceItem } from '@/types';
 
 export function CurriculumExplorerView({
@@ -28,6 +38,7 @@ export function CurriculumExplorerView({
 
   const [filterText, setFilterText] = useState('');
   const [showRoadmap, setShowRoadmap] = useState(true);
+  const [lightboxFig, setLightboxFig] = useState<LightboxFigure | null>(null);
   const completedSet = new Set(progress.completedModules);
 
   const selectPhase = (val: number | 'all') => {
@@ -134,20 +145,55 @@ export function CurriculumExplorerView({
         if (filteredLessons.length === 0) return null;
         const doneCount = phase.lessons.filter((l) => completedSet.has(l.id)).length;
         const statusBadge = learningStatuses.get(phase.number) || 'Do';
+        const phaseVisual = getPrimaryVisualForPhase(phase.number);
 
         return (
           <Card key={phase.number}>
             <CardHeader className="border-b border-border pb-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-                    <span>phase {String(phase.number).padStart(2, '0')}</span>
-                    <span>·</span>
-                    <span>status: {statusBadge.toLowerCase()}</span>
-                    <span>·</span>
-                    <span>~{phase.estHours}h</span>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playImageOpen();
+                      setLightboxFig({
+                        title: phaseVisual.title,
+                        caption: phaseVisual.caption,
+                        imageUrl: phaseVisual.imageUrl,
+                        sourceUrl: phaseVisual.sourceUrl,
+                        citationText: phaseVisual.citationText,
+                        paperArxivId: phaseVisual.paperArxivId,
+                        license: phaseVisual.license,
+                        credit: phaseVisual.credit,
+                        relatedLessonPath: phaseVisual.relatedLessonPath,
+                        relatedLessonLabel: phaseVisual.relatedLessonLabel,
+                        phases: phaseVisual.phases,
+                      });
+                    }}
+                    title={`Inspect reference figure: ${phaseVisual.title}`}
+                    className="group relative hidden h-14 w-24 shrink-0 items-center justify-center overflow-hidden rounded-[4px] border border-slate-200 bg-white p-1.5 transition-colors hover:border-foreground sm:flex cursor-pointer"
+                  >
+                    <img
+                      src={phaseVisual.imageUrl}
+                      alt={phaseVisual.title}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-105"
+                    />
+                  </button>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                      <span>phase {String(phase.number).padStart(2, '0')}</span>
+                      <span>·</span>
+                      <span>status: {statusBadge.toLowerCase()}</span>
+                      <span>·</span>
+                      <span>~{phase.estHours}h</span>
+                    </div>
+                    <CardTitle className="mt-1 text-lg">{phase.name}</CardTitle>
+                    <div className="mt-0.5 truncate font-mono text-[10.5px] text-muted-foreground">
+                      Ref: {phaseVisual.title}
+                    </div>
                   </div>
-                  <CardTitle className="mt-1 text-lg">{phase.name}</CardTitle>
                 </div>
                 <div className="w-36 space-y-1.5 text-right">
                   <div className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -205,6 +251,8 @@ export function CurriculumExplorerView({
           </Card>
         );
       })}
+
+      <VisualLightboxModal figure={lightboxFig} onClose={() => setLightboxFig(null)} />
     </div>
   );
 }
@@ -302,7 +350,7 @@ export function ResourceCollectionView({
       </Card>
 
       {/* Official Certification Track Visual Showcase with Verified External Badges */}
-      {mode === 'certifications' && activeSubTab === 'certifications' && (
+      {mode === 'certifications' && activeSubTab === 'certifications' ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -433,6 +481,17 @@ export function ResourceCollectionView({
             })}
           </div>
         </div>
+      ) : (
+        <ExternalVisualGallery
+          visuals={getVisualsForCollectionTab(activeSubTab)}
+          heading={
+            activeSubTab === 'interviews'
+              ? 'System design & interview reference figures'
+              : `Reference visuals for ${activeGroup.label.replace(/\s*\(\d+\)$/, '')}`
+          }
+          description="Cited open-access architecture & concept diagrams linked to primary papers and curriculum modules"
+          compact
+        />
       )}
 
       {/* Hairline-divided catalog grid matching azrilfahmiardi.com Work/Project cards */}
