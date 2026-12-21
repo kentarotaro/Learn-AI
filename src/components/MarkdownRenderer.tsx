@@ -6,7 +6,6 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeRaw from 'rehype-raw';
 import { Highlight, themes } from 'prism-react-renderer';
-import mermaid from 'mermaid';
 import { Check, Copy, Play } from 'lucide-react';
 import { PaperDiagram } from './PaperDiagram.tsx';
 import { MathBlock, normalizeMathDelimiters } from './RichMathText.tsx';
@@ -60,71 +59,15 @@ export function extractHeadings(markdown: string): TocHeading[] {
 
 function MermaidBlock({ chart, isDark }: { chart: string; isDark: boolean }) {
   const compiledSpec = useMemo(() => compileMermaidToPaperSpec(chart), [chart]);
-  const [svg, setSvg] = useState<string>('');
-  const [err, setErr] = useState<string>('');
-
-  useEffect(() => {
-    if (compiledSpec) return;
-    let cancelled = false;
-    const id = `mmd-${Math.random().toString(36).slice(2, 10)}`;
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'base',
-      securityLevel: 'strict',
-      fontFamily: 'Funnel Sans, sans-serif',
-      flowchart: { curve: 'basis', htmlLabels: true },
-      themeVariables: isDark
-        ? {
-            background: '#0b0b0d',
-            primaryColor: '#192138',
-            primaryTextColor: '#f4f4f5',
-            primaryBorderColor: '#93adff',
-            lineColor: '#a1a1aa',
-            secondaryColor: '#1a2715',
-            tertiaryColor: '#2d2314',
-          }
-        : {
-            background: '#ffffff',
-            primaryColor: '#e8eeff',
-            primaryTextColor: '#0f172a',
-            primaryBorderColor: '#4f6ef7',
-            lineColor: '#334155',
-            secondaryColor: '#ecf9d2',
-            tertiaryColor: '#fef3d4',
-          },
-    });
-    mermaid
-      .render(id, chart)
-      .then((res) => {
-        if (!cancelled) {
-          setSvg(res.svg);
-          setErr('');
-        }
-      })
-      .catch((e) => {
-        if (!cancelled) setErr(e instanceof Error ? e.message : 'Diagram error');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [chart, isDark, compiledSpec]);
 
   if (compiledSpec) {
     return <PaperDiagram spec={compiledSpec} figNum="M" isDark={isDark} />;
   }
 
-  if (err) {
-    return (
-      <pre className="my-4 overflow-x-auto rounded-[4px] border border-border bg-muted p-4 font-mono text-xs text-muted-foreground">
-        {chart}
-      </pre>
-    );
-  }
   return (
-    <div
-      className="canvas-grid my-6 flex justify-center overflow-x-auto rounded-[6px] border border-border bg-card p-5"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <pre className="my-4 overflow-x-auto rounded-[4px] border border-border bg-muted p-4 font-mono text-xs text-muted-foreground">
+      {chart}
+    </pre>
   );
 }
 
